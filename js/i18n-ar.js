@@ -1137,3 +1137,12 @@ I18N.add({"AM3+ (FX) is a 2011-2016 platform with no upgrade path - keep expecta
  "HS-series: tuned 35-54W laptop chip - near-H performance with better efficiency in thinner laptops.": "سلسلة HS: معالج لابتوب مضبوط بقدرة 35-54W - أداء قريب من H مع كفاءة أفضل في اللابتوبات الأرفع.",
  "Laptop GPU: power-limited (TGP) vs the desktop namesake - real performance varies with the laptop's cooling.": "كرت شاشة لابتوب: محدود الطاقة (TGP) مقارنة بنظيره المكتبي - والأداء الفعلي يختلف حسب تبريد اللابتوب."});
 I18N.frag({"Check the board maker's CPU support list.": "راجع قائمة دعم المعالجات لدى مُصنّع اللوحة."});
+I18N.add({"Budget mATX tower": "برج mATX اقتصادي", "mATX airflow tower": "برج mATX لتدفق الهواء", "ATX value airflow tower": "برج ATX اقتصادي لتدفق الهواء", "ATX mesh mid-tower": "برج ATX متوسط شبكي", "Premium ATX mid-tower": "برج ATX متوسط فاخر", "Full tower": "برج كامل", "Compact ITX case": "صندوق ITX صغير"});
+I18N.add({
+ "Budget cases often ship with one fan and a solid front. A mesh-front case lowers temperatures more than extra fans.": "صناديق الميزانية غالبًا تأتي بمروحة واحدة وواجهة مصمتة. صندوق بواجهة شبكية يخفض الحرارة أكثر من مراوح إضافية.",
+ "Expected a list of rows (JSON array or CSV with a header).": "المتوقع قائمة صفوف (مصفوفة JSON أو CSV بسطر عناوين).", "The backup has no data.": "النسخة الاحتياطية لا تحتوي بيانات.",
+ "Everything Bottleneck Calculator Pro stores about you lives in this browser. This file is the complete copy.": "كل ما تخزنه حاسبة عنق الزجاجة برو عنك موجود في هذا المتصفح. وهذا الملف هو النسخة الكاملة.",
+ "This category has no score to rank similarity by.": "لا توجد درجة لهذه الفئة لترتيب التشابه بها.", "Update the GPU driver with a clean install and update the BIOS.": "حدّث تعريف كرت الشاشة بتثبيت نظيف وحدّث BIOS.",
+ "Check the cooler is seated with the plastic film removed and fans point the right way.": "تأكد أن المبرّد مثبت بعد نزع الغلاف البلاستيكي وأن المراوح في الاتجاه الصحيح.", "Set a fan curve with a smooth ramp (see Advisor, Cooling and airflow).": "اضبط منحنى مراوح بتدرج سلس (راجع المستشار، التبريد وتدفق الهواء).",
+ "Electricity price (USD per kWh)": "سعر الكهرباء (دولار لكل kWh)"});
+I18N.frag({" transient headroom)": " هامش للارتفاعات اللحظية)", "W GPU, with": "W كرت شاشة، مع", "(transient spikes higher)": "(والارتفاعات اللحظية أعلى)", "W rated TDP": "W TDP مصنّف", " core - within normal range for this class.": " للنواة - ضمن المعتاد لهذه الفئة."});
