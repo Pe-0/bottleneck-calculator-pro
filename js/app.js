@@ -146,7 +146,9 @@
     var mobo = state.moboId === UNKNOWN ? null : hw(BCP.motherboards.items, state.moboId);
     var kits = BCP.memoryKits.items.filter(function (k) { return !mobo || k.type === mobo.ramType; });
     var wantUnknownRam = state.ramId === UNKNOWN;
-    state.ramId = fillComponentSelect($("#ramSelect"), kits, state.ramId);
+    var ramFallback = kits.some(function (k) { return k.id === state.ramId; }) ? state.ramId : (kits[0] ? kits[0].id : "");
+    var kitsSorted = kits.slice().sort(function (a, b) { return a.type === b.type ? (a.capacityGB - b.capacityGB || a.speedMTs - b.speedMTs) : (a.type < b.type ? 1 : -1); });
+    state.ramId = fillComponentSelect($("#ramSelect"), kitsSorted, ramFallback);
     addUnknownOption($("#ramSelect"), "I don't know my memory");
     if (wantUnknownRam) {
       $("#ramSelect").value = UNKNOWN;

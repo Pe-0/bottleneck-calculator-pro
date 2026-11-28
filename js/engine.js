@@ -145,6 +145,12 @@ window.BCP.engine = (function () {
           out.push({ level: "info", text: ram.name + " is above the practical " + cpuHw.socket + " range - expect diminishing returns and manual tuning." });
         }
       }
+      if (mobo.ramSlots && ram.modules > mobo.ramSlots) {
+        out.push({ level: "bad", text: ram.name + " needs " + ram.modules + " memory slots but this board has " + mobo.ramSlots + "." });
+      }
+      if (ram.modules >= 4 && mobo.ramType === "DDR5" && ram.speedMTs > 6000) {
+        out.push({ level: "info", text: "Four DDR5 sticks usually can't hold " + ram.speedMTs + " MT/s - expect the board to drop the speed." });
+      }
       if (ram.modules === 1 && mobo.ramSlots >= 2) {
         out.push({ level: "warn", text: ram.name + " is a single stick - it runs in single-channel mode and roughly halves memory bandwidth. A 2-stick kit of the same total capacity is noticeably faster in games." });
       }

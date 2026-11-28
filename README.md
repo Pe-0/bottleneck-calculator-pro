@@ -8,7 +8,7 @@ Accounts: email/password sign-in via Supabase Auth (mandatory email confirmation
 
 ## What it does
 
-- Pick a CPU and GPU from a database of 124 CPUs (incl. legacy + laptop HX) and 95 GPUs (incl. legacy + laptop).
+- Pick a CPU and GPU from a database of 188 CPUs (incl. legacy + laptop) and 130 GPUs (incl. legacy + laptop), plus 105 RAM kits (DDR3 to DDR5).
 - Bottleneck percentage **varies by resolution (1080p/1440p/4K) and workload (gaming / streaming / productivity)** — never a fixed number per CPU+GPU pair.
 - FPS estimates for 15 popular games at the selected resolution.
 - Compatibility advice: socket + RAM generation (including the LGA1700 DDR4-vs-DDR5 pitfall), chipset guidance, recommended PSU wattage, high-power GPU warnings, and severe-mismatch alerts.
