@@ -888,3 +888,8 @@ select, input, textarea { max-width: 100%; }
 /* Segmented controls: let the buttons shrink so three options fit a 320px screen */
 .segmented { grid-auto-columns: minmax(0, 1fr); }
 .segmented button { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* language switch */
+.lang-top { display: none; position: fixed; top: 12px; inset-inline-end: 12px; z-index: 55; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.sidebar-foot .lang-toggle { width: 100%; margin: 0 0 8px; font-weight: 600; }
+@media (max-width: 900px) { .lang-top { display: inline-block; } }

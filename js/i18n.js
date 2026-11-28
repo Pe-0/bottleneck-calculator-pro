@@ -1,5 +1,5 @@
 /* i18n core: runtime translator + RTL switch.
-   Arabic is OFF for visitors. It only activates with ?lang=ar or localStorage bcp.lang=ar (test flag).
+   Arabic activates via the language button, ?lang=ar or localStorage bcp.lang=ar.
    No visible toggle exists until the Arabic coverage audit is empty. */
 (function () {
   "use strict";
@@ -83,4 +83,30 @@
   window.alert = function (m) { return _a.call(window, tr(String(m))); };
   window.confirm = function (m) { return _c.call(window, tr(String(m))); };
   window.prompt = function (m, d) { return _p.call(window, tr(String(m)), d); };
+})();
+
+/* Visible language switch (English <-> Arabic). Choice persists in localStorage bcp.lang. */
+(function () {
+  "use strict";
+  function build() {
+    var ar = !!(window.I18N && window.I18N.active);
+    function make(cls) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = cls; b.setAttribute("data-lang-btn", "1");
+      b.textContent = ar ? "English" : "العربية";
+      b.setAttribute("aria-label", ar ? "Switch to English" : "التبديل إلى العربية");
+      b.setAttribute("lang", ar ? "en" : "ar");
+      b.addEventListener("click", function () {
+        try { if (ar) localStorage.removeItem("bcp.lang"); else localStorage.setItem("bcp.lang", "ar"); } catch (e) {}
+        var u = location.pathname + location.search.replace(/([?&])lang=\w+&?/, "$1").replace(/[?&]$/, "") + location.hash;
+        location.href = u;
+      });
+      return b;
+    }
+    var foot = document.querySelector(".sidebar-foot");
+    if (foot && !foot.querySelector("[data-lang-btn]")) { foot.insertBefore(make("theme-toggle lang-toggle"), foot.firstChild); }
+    var nt = document.getElementById("navToggle");
+    if (nt && !document.querySelector(".lang-top")) { var t = make("lang-top"); nt.parentNode.insertBefore(t, nt.nextSibling); }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
