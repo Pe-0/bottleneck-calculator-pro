@@ -1130,3 +1130,10 @@ I18N.pat([["^(\\S+) (gaming|streaming|creative|productivity|work|ai) under (\\$[
 I18N.frag({"Option ": "الخيار ", ". Bottleneck ": ". عنق الزجاجة ", "% cpu.": "% معالج.", "% gpu.": "% كرت شاشة.", "% balanced.": "% متوازن."});
 I18N.add({"productivity": "الإبداع والعمل"});
 I18N.frag({"(same socket)": "(نفس المقبس)", "(new socket)": "(مقبس جديد)", "(new platform)": "(منصة جديدة)"});
+I18N.add({"AM3+ (FX) is a 2011-2016 platform with no upgrade path - keep expectations modest.": "AM3+ (FX) منصة من 2011-2016 بلا مسار ترقية - اجعل توقعاتك متواضعة.",
+ "Budget legend: hyper-threading at a Pentium price, still fine for esports.": "أسطورة الميزانية: Hyper-Threading بسعر Pentium، وما زال مناسبًا للرياضات الإلكترونية.",
+ "Budget AM4 favorite; PCIe 3.0 only (no PCIe 4.0 for the GPU).": "المفضّل الاقتصادي على AM4؛ PCIe 3.0 فقط (بلا PCIe 4.0 لكرت الشاشة).",
+ "G-series APU: Vega 11 integrated graphics games at 720p-1080p low without a graphics card.": "سلسلة G APU: رسوميات Vega 11 المدمجة تشغّل الألعاب عند 720p-1080p منخفض بلا كرت شاشة.",
+ "HS-series: tuned 35-54W laptop chip - near-H performance with better efficiency in thinner laptops.": "سلسلة HS: معالج لابتوب مضبوط بقدرة 35-54W - أداء قريب من H مع كفاءة أفضل في اللابتوبات الأرفع.",
+ "Laptop GPU: power-limited (TGP) vs the desktop namesake - real performance varies with the laptop's cooling.": "كرت شاشة لابتوب: محدود الطاقة (TGP) مقارنة بنظيره المكتبي - والأداء الفعلي يختلف حسب تبريد اللابتوب."});
+I18N.frag({"Check the board maker's CPU support list.": "راجع قائمة دعم المعالجات لدى مُصنّع اللوحة."});
