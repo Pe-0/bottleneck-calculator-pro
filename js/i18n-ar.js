@@ -1129,3 +1129,4 @@ I18N.add({"gaming": "الألعاب", "streaming": "الألعاب والبث", 
 I18N.pat([["^(\\S+) (gaming|streaming|creative|productivity|work|ai) under (\\$[\\d,]+)$", "$1 $2 بميزانية أقل من $3"]]);
 I18N.frag({"Option ": "الخيار ", ". Bottleneck ": ". عنق الزجاجة ", "% cpu.": "% معالج.", "% gpu.": "% كرت شاشة.", "% balanced.": "% متوازن."});
 I18N.add({"productivity": "الإبداع والعمل"});
+I18N.frag({"(same socket)": "(نفس المقبس)", "(new socket)": "(مقبس جديد)", "(new platform)": "(منصة جديدة)"});
