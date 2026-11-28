@@ -308,12 +308,15 @@
   }
 
   function fillSelect(sel, items, current) {
-    sel.innerHTML = "";
-    items.forEach(function (it) {
-      var o = document.createElement("option");
-      o.value = it.id; o.textContent = it.name;
-      sel.appendChild(o);
-    });
+    if (BCP.fillGrouped && (items === BCP.cpus.items || items === BCP.gpus.items)) BCP.fillGrouped(sel, items, items === BCP.cpus.items ? "cpu" : "gpu");
+    else {
+      sel.innerHTML = "";
+      items.forEach(function (it) {
+        var o = document.createElement("option");
+        o.value = it.id; o.textContent = it.name;
+        sel.appendChild(o);
+      });
+    }
     sel.value = hw(items, current) ? current : (items[0] ? items[0].id : "");
     return sel.value;
   }

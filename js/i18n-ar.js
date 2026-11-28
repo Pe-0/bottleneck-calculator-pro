@@ -1154,3 +1154,4 @@ window.I18N && window.I18N.pat([
   ["^Four DDR5 sticks usually can't hold (\\d+) MT/s - expect the board to drop the speed\\.$", "أربع شرائح DDR5 غالباً لا تثبت على $1 MT/s، فتوقّع أن تخفّض اللوحة السرعة."]
 ]);
 window.I18N && window.I18N.frag({"Perfectly matched": "متطابقان تماماً"});
+window.I18N && window.I18N.add({"AMD · desktop": "AMD · ديسكتوب", "Intel · desktop": "Intel · ديسكتوب", "NVIDIA · desktop": "NVIDIA · ديسكتوب", "AMD · laptop": "AMD · لابتوب", "Intel · laptop": "Intel · لابتوب", "NVIDIA · laptop": "NVIDIA · لابتوب"});

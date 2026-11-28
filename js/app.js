@@ -88,15 +88,25 @@
     render();
   };
 
-  function fillSelect(el, items, groupBy) {
-    var groups = {};
+  // Grouped by brand (desktop first, then laptop) and sorted strongest to weakest inside each group.
+  function fillGrouped(el, items, kind) {
+    var bm = BCP.benchmarks[kind] || {};
+    function score(it) { var v = bm[it.id]; if (v == null) return -1; return typeof v === "number" ? v * 1000 : v.gaming * 1000 + (v.productivity || 0); }
+    var order = kind === "cpu" ? ["AMD", "Intel"] : ["NVIDIA", "AMD", "Intel"];
+    var groups = {}, labels = [];
+    order.forEach(function (br) { ["desktop", "laptop"].forEach(function (k) { labels.push(br + " · " + k); }); });
+    labels.sort(function (x, y) { var ax = /laptop/.test(x) ? 1 : 0, ay = /laptop/.test(y) ? 1 : 0; return ax - ay || order.indexOf(x.split(" · ")[0]) - order.indexOf(y.split(" · ")[0]); });
     items.forEach(function (it) {
-      var g = groupBy(it);
+      var g = it.brand + " · " + (it.mobile ? "laptop" : "desktop");
+      if (labels.indexOf(g) < 0) labels.push(g);
       (groups[g] = groups[g] || []).push(it);
     });
-    Object.keys(groups).sort().forEach(function (g) {
+    el.innerHTML = "";
+    labels.forEach(function (g) {
+      if (!groups[g]) return;
+      groups[g].sort(function (x, y) { return score(y) - score(x) || (x.name < y.name ? -1 : 1); });
       var og = document.createElement("optgroup");
-      og.label = g;
+      og.label = (window.I18N && I18N.active && I18N.t) ? I18N.t(g) : g;
       groups[g].forEach(function (it) {
         var o = document.createElement("option");
         o.value = it.id;
@@ -106,6 +116,7 @@
       el.appendChild(og);
     });
   }
+  BCP.fillGrouped = fillGrouped;
 
   function fmtUsd(n) { return "$" + n.toLocaleString("en-US"); }
   function cpuPriceText(id) { var p = BCP.prices.cpu[id]; var it = hw(BCP.cpus.items, id); return p ? fmtUsd(p) + (it && it.legacy ? " used" : "") : "—"; }
@@ -424,8 +435,8 @@
 
   function init() {
     var cpuSel = $("#cpuSelect"), gpuSel = $("#gpuSelect");
-    fillSelect(cpuSel, BCP.cpus.items, function (c) { return c.brand + " · " + c.socket; });
-    fillSelect(gpuSel, BCP.gpus.items, function (g) { return g.brand; });
+    fillGrouped(cpuSel, BCP.cpus.items, "cpu");
+    fillGrouped(gpuSel, BCP.gpus.items, "gpu");
     cpuSel.value = state.cpuId;
     gpuSel.value = state.gpuId;
     cpuSel.addEventListener("change", function () { state.cpuId = cpuSel.value; syncComponentPickers(); render(); });
