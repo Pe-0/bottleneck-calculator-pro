@@ -128,7 +128,7 @@
     var diff = live - b.total;
     n.textContent = "At weekly market prices (" + PL.meta.week + "): " + usd(Math.round(live)) +
       (Math.round(diff) === 0 ? " (same as the estimate above). " : " (" + (diff > 0 ? "+" : "-") + usd(Math.abs(Math.round(diff))) + " vs the estimate above). ") +
-      "Re-priced from the weekly US feed: " + names.join(", ") + ". Boards, RAM, PSU and storage use the cheapest in-stock price in their class; other parts keep curated estimates.";
+      "Re-priced from the weekly US feed: " + names.map(function (n) { return window.I18N && I18N.active ? I18N.t(n) : n; }).join(window.I18N && I18N.active ? "، " : ", ") + ". Boards, RAM, PSU and storage use the cheapest in-stock price in their class; other parts keep curated estimates.";
     n.hidden = false;
   };
   BCP.livePrice = function (kind, id) { return PL && PL[kind] ? PL[kind][id] || null : null; };
