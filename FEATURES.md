@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 583 live · 🚧 104 in progress · ⏳ 3558 not started**
+**4245 features total: ✅ 584 live · 🚧 105 in progress · ⏳ 3556 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -953,8 +953,8 @@ _Monitor planner is stage S18; peripheral catalogs later._
 - ⏳ Webcam Database
 - ⏳ Controller Database
 - ⏳ Peripheral Comparison
-- ⏳ Peripheral Recommendations
-- ⏳ Complete Setup Builder
+- 🚧 Peripheral Recommendations
+- ✅ Complete Setup Builder
 - ⏳ Desk Setup Gallery
 
 ## 28. Future & Advanced Features
