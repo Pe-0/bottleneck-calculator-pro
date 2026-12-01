@@ -1,12 +1,12 @@
 /* Service worker: cache-first for the app's own static assets so the
  * tool works offline. Data is bundled in the JS files, so the whole
  * calculator keeps working without a connection. */
-var CACHE = "bcp-v20261201c";
+var CACHE = "bcp-v20261201d";
 var ASSETS = [
   "./",
   "index.html",
-  "css/styles.css?v=20261201c",
-  "css/rtl.css?v=20261201c",
+  "css/styles.css?v=20261201d",
+  "css/rtl.css?v=20261201d",
   "js/i18n.js?v=20261129a",
   "js/i18n-ar.js?v=20261129e",
   "js/data/hardware.js?v=20261127y",
@@ -33,8 +33,9 @@ var ASSETS = [
   "js/budget.js?v=20261127y",
   "js/lab.js?v=20261127y",
   "js/setup.js?v=20261129d",
-  "js/fit.js?v=20261201c",
-  "js/studio.js?v=20261201c",
+  "js/fit.js?v=20261201d",
+  "js/studio.js?v=20261201d",
+  "js/specs.js?v=20261201d",
   "js/search.js?v=20261127y",
   "js/qr.js?v=20261127y",
   "js/reports.js?v=20261127y",
