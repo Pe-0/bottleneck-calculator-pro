@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 603 live · 🚧 94 in progress · ⏳ 3548 not started**
+**4245 features total: ✅ 610 live · 🚧 90 in progress · ⏳ 3545 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -34,13 +34,13 @@ _Accounts are live via Supabase: email/password signup with mandatory email conf
 
 ## 2. PC Build Studio
 - ✅ PC Build Configurator
-- ⏳ Drag & Drop Component Selection
+- ✅ Drag & Drop Component Selection
 - ✅ Step-by-Step Build Wizard
 - ✅ Custom PC Build Creation
-- 🚧 Gaming Build Presets
-- 🚧 Workstation Build Presets
-- 🚧 Content Creation Build Presets
-- 🚧 AI-Assisted Build Recommendations
+- ✅ Gaming Build Presets
+- ✅ Workstation Build Presets
+- ✅ Content Creation Build Presets
+- ✅ AI-Assisted Build Recommendations
 - ✅ Budget-Based Build Planner
 - ✅ Build Completion Progress
 - ✅ Component Selection Summary
@@ -50,10 +50,10 @@ _Accounts are live via Supabase: email/password signup with mandatory email conf
 - ✅ Build Sharing
 - ✅ Build Export
 - ✅ Build Import
-- ⏳ Build Comparison
+- ✅ Build Comparison
 - ✅ Build Version History
 - ✅ Build Optimization Suggestions
-- ⏳ Upgrade Path Planner
+- ✅ Upgrade Path Planner
 
 ## 3. Bottleneck Analysis Engine
 - ✅ CPU / GPU Bottleneck Detection

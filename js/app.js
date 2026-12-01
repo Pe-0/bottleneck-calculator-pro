@@ -82,6 +82,7 @@
     if (patch.psuId && hw(BCP.psus.items, patch.psuId)) state.psuId = patch.psuId;
     if (patch.coolerId && hw(BCP.coolers.items, patch.coolerId)) state.coolerId = patch.coolerId;
     if (patch.storageId && hw(BCP.storage.items, patch.storageId)) state.storageId = patch.storageId;
+    if (patch.caseId && hw(BCP.cases.items, patch.caseId)) state.caseId = patch.caseId;
     $("#cpuSelect").value = state.cpuId;
     $("#gpuSelect").value = state.gpuId;
     syncComponentPickers();

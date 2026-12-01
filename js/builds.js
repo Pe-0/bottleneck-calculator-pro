@@ -111,6 +111,8 @@
     R.appendChild(ui.note("FPS is the engine's estimate from the game's baseline and the benchmark scores, not a measurement. Prices are curated."));
   }
 
+  BCP.buildsApi = { cands: cands, rank: rank, TIERS: TIERS, wlOf: wlOf };
+
   document.addEventListener("DOMContentLoaded", function () {
     BCP.addHub({ key: "builds", label: "Builds", before: "dash", title: "Recommended builds.", intro: "Part lists picked by the engine for your tier, use, game or software, with ratings and alternatives. Load any of them into the Calculator.",
       subs: [{ id: "rec", label: "Recommended builds", render: recommend }, { id: "game", label: "By game", render: byGame }, { id: "tier", label: "Value by tier", render: monthly }] });
