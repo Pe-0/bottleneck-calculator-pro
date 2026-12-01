@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 584 live · 🚧 105 in progress · ⏳ 3556 not started**
+**4245 features total: ✅ 603 live · 🚧 94 in progress · ⏳ 3548 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -93,8 +93,8 @@ _Accounts are live via Supabase: email/password signup with mandatory email conf
 - ✅ CPU & Motherboard Compatibility
 - ✅ CPU Socket Compatibility
 - ✅ Chipset Compatibility
-- ⏳ BIOS Compatibility
-- ⏳ BIOS Version Requirements
+- ✅ BIOS Compatibility
+- ✅ BIOS Version Requirements
 - ✅ RAM Generation Compatibility
 - ✅ RAM Capacity Compatibility
 - ✅ RAM Speed Compatibility
@@ -109,24 +109,24 @@ _Accounts are live via Supabase: email/password signup with mandatory email conf
 - ✅ SATA Compatibility
 - ✅ NVMe Compatibility
 - ✅ M.2 Slot Availability
-- ⏳ PCIe Lane Analysis
+- ✅ PCIe Lane Analysis
 - ✅ PSU Compatibility
-- 🚧 PSU Connector Compatibility
+- ✅ PSU Connector Compatibility
 - ✅ CPU Cooler Compatibility
 - ✅ CPU Cooler Socket Compatibility
-- 🚧 CPU Cooler Clearance
-- 🚧 GPU Clearance
-- 🚧 Case Compatibility
-- 🚧 Motherboard Form Factor Compatibility
-- 🚧 Case Form Factor Compatibility
-- 🚧 Radiator Compatibility
-- ⏳ Fan Compatibility
-- ⏳ Fan Header Availability
-- ⏳ USB Header Compatibility
-- ⏳ Front Panel Connector Compatibility
-- ⏳ Display Compatibility
-- 🚧 Multi-Monitor Compatibility
-- 🚧 Compatibility Score
+- ✅ CPU Cooler Clearance
+- ✅ GPU Clearance
+- ✅ Case Compatibility
+- ✅ Motherboard Form Factor Compatibility
+- ✅ Case Form Factor Compatibility
+- ✅ Radiator Compatibility
+- ✅ Fan Compatibility
+- ✅ Fan Header Availability
+- ✅ USB Header Compatibility
+- ✅ Front Panel Connector Compatibility
+- ✅ Display Compatibility
+- ✅ Multi-Monitor Compatibility
+- ✅ Compatibility Score
 - ✅ Compatibility Warnings
 - ✅ Compatibility Report
 - ✅ Automatic Compatibility Validation
@@ -357,8 +357,8 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - 🚧 PC Case Catalog
 - 🚧 Case Form Factor
 - 🚧 Motherboard Support
-- 🚧 GPU Clearance
-- 🚧 CPU Cooler Clearance
+- ✅ GPU Clearance
+- ✅ CPU Cooler Clearance
 - 🚧 Radiator Support
 - 🚧 Fan Support
 - 🚧 Storage Support
