@@ -109,6 +109,6 @@
   document.addEventListener("DOMContentLoaded", function () {
     trackParts();
     BCP.addHub({ key: "me", label: "My space", before: "dash", title: "Your space.", intro: "Your overview, recently viewed and favorite parts, activity, build import and duplication, and a guided wizard. All stored on this device.",
-      subs: [{ id: "dash", label: "Overview", render: dash }, { id: "favs", label: "Favorite parts", render: favs }, { id: "builds", label: "Import and copy", render: mybuilds }, { id: "you", label: "Picks for you", render: foryou }, { id: "wiz", label: "Build wizard", render: wizard }] });
+      subs: [{ id: "dash", label: "Overview", render: dash }, { id: "favs", label: "Favorite parts", render: favs }, { id: "builds", label: "Import and copy", render: mybuilds }, { id: "you", label: "Picks for you", render: foryou }, { id: "wiz", label: "Build wizard", render: wizard }, { id: "look", label: "Appearance", render: function (b) { BCP.theme.render(b); } }] });
   });
 })();

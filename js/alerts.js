@@ -45,6 +45,17 @@
       var deals = []; ["gpu", "cpu"].forEach(function (k) { var o = BCP.pricesLive[k] || {}; Object.keys(o).forEach(function (id) { var r = o[id]; if (r.launch_price && r.week_close >= 20 && r.week_close <= r.launch_price * 0.9) deals.push({ k: k, id: id, pct: Math.round((1 - r.week_close / r.launch_price) * 100), p: Math.round(r.week_close) }); }); });
       deals.sort(function (a, b) { return b.pct - a.pct; }).slice(0, 3).forEach(function (d) { add("deal", "ok", d.id + w, name(d.k, d.id) + " is " + d.pct + "% under launch price", "Cheapest in-stock price in the " + w + " feed is " + ui.usd(d.p) + ". Weekly floor price, not a live offer.");  });
       S.watch.forEach(function (wi) { var c = live(wi.kind, wi.id); if (c != null && c <= wi.target) add("price", "ok", wi.kind + wi.id + w, name(wi.kind, wi.id) + " reached your target", "Feed price " + ui.usd(c) + " is at or under your " + ui.usd(wi.target) + " target (" + w + ").");  });
+      var hist = BCP.pricesLive.history || {};
+      function dropOf(kind, id) { var h = (hist[kind] || {})[id] || []; if (h.length < 2) return null; var a = h[h.length - 2][1], b = h[h.length - 1][1]; return a > 0 && b < a && 1 - b / a >= 0.03 ? { from: a, to: b, pct: Math.round((1 - b / a) * 100) } : null; }
+      var seenDrop = {};
+      S.watch.forEach(function (wi) { var d = dropOf(wi.kind, wi.id); if (d && !seenDrop[wi.id]) { seenDrop[wi.id] = 1; add("price", "ok", "drop:" + wi.id + w, name(wi.kind, wi.id) + " dropped " + d.pct + "% this week", "Weekly floor price moved from " + ui.usd(d.from) + " to " + ui.usd(d.to) + " in the " + w + " feed. Not a live offer."); } });
+      var bt = { cur: 0, prev: 0, n: 0 };
+      [["cpu", sel.cpu && sel.cpu.id], ["gpu", sel.gpu && sel.gpu.id], ["mobo", sel.mobo && sel.mobo.id], ["ram", sel.ram && sel.ram.id], ["ssd", sel.storage && sel.storage.id], ["psu", sel.psu && sel.psu.id]].forEach(function (p) {
+        if (!p[1]) return; var h = (hist[p[0]] || {})[p[1]] || []; if (h.length < 2) return;
+        bt.cur += h[h.length - 1][1]; bt.prev += h[h.length - 2][1]; bt.n++;
+        var d = dropOf(p[0], p[1]); if (d && !seenDrop[p[1]]) { seenDrop[p[1]] = 1; add("price", "info", "drop:" + p[1] + w, name(p[0], p[1]) + " in your build dropped " + d.pct + "% this week", "A part in your Calculator build moved from " + ui.usd(d.from) + " to " + ui.usd(d.to) + " in the " + w + " weekly feed."); }
+      });
+      if (bt.n >= 2 && bt.prev - bt.cur >= 20 && 1 - bt.cur / bt.prev >= 0.03) add("price", "ok", "builddrop:" + w + ":" + bt.n, "Build parts total dropped " + ui.usd(Math.round(bt.prev - bt.cur)) + " this week", bt.n + " parts of your build have feed prices. Together they moved from " + ui.usd(Math.round(bt.prev)) + " to " + ui.usd(Math.round(bt.cur)) + " week over week (" + w + " floor prices, US stores).");
     }
     return out;
   }

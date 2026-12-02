@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 622 live · 🚧 85 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 626 live · 🚧 81 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -16,7 +16,7 @@ _Accounts are live via Supabase: email/password signup with mandatory email conf
 - ⏳ User Profiles
 - ✅ Personal Dashboard
 - ✅ User Preferences
-- 🚧 Theme Customization
+- ✅ Theme Customization
 - ✅ Dark / Light Mode
 - ⏳ Multi-Language Support
 - ✅ User Activity History
@@ -474,7 +474,7 @@ _Parked with the marketplace (depends on live price/stock APIs)._
 - ⏳ Shopping List Export
 - ⏳ Shopping List Sharing
 - ⏳ Shopping List Price Tracking
-- 🚧 Build Price Alerts
+- ✅ Build Price Alerts
 - ⏳ Price Drop Notifications
 - ✅ Budget Optimization
 - ⏳ Automatic Component Substitution
@@ -721,11 +721,11 @@ _Scheduled as stage S13 together with the game/software database._
 ## 20. Notifications & Alerts
 
 _Price alerts depend on live price APIs (parked with the marketplace)._
-- 🚧 Price Drop Alerts
+- ✅ Price Drop Alerts
 - ⏳ Product Availability Alerts
 - ⏳ Restock Notifications
 - 🚧 Wishlist Notifications
-- 🚧 Build Price Alerts
+- ✅ Build Price Alerts
 - ✅ Budget Alerts
 - ✅ Compatibility Alerts
 - ✅ BIOS Compatibility Alerts
