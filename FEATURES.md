@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 639 live · 🚧 68 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 641 live · 🚧 66 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -146,7 +146,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ✅ Estimated Peak Power Consumption
 - ✅ Gaming Power Consumption
 - ✅ Idle Power Consumption
-- 🚧 Workload Power Consumption
+- ✅ Workload Power Consumption
 - ✅ Power Headroom Calculator
 - ✅ PSU Wattage Recommendation
 - ✅ PSU Safety Margin
@@ -348,7 +348,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ⏳ Airflow
 - ⏳ Static Pressure
 - ⏳ Noise Level
-- 🚧 Cooling Performance
+- ✅ Cooling Performance
 - ✅ Cooler Socket Support
 - ✅ Cooler Dimensions
 - ⏳ Cooling Price History
