@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 647 live · 🚧 60 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 649 live · 🚧 58 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -397,7 +397,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ✅ Value Score Comparison
 - ✅ Price-to-Performance Ranking
 - ✅ Generation Comparison
-- 🚧 Upgrade Comparison
+- ✅ Upgrade Comparison
 - ✅ Comparison Charts
 - ✅ Comparison History
 - ✅ Comparison Export
@@ -569,7 +569,7 @@ _Parked with the marketplace (depends on live price/stock APIs)._
 - ✅ Upgrade Roadmap
 - ✅ Incremental Upgrade Planner
 - ✅ Future-Proofing Analysis
-- 🚧 Upgrade Impact Analysis
+- ✅ Upgrade Impact Analysis
 - ✅ Upgrade Alternatives
 - ⏳ Used Hardware Upgrade Recommendations
 
