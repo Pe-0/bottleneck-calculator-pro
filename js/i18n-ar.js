@@ -1226,3 +1226,5 @@ window.I18N && window.I18N.add({"Weekly coverage: # of # parts in this catalog."
 window.I18N && window.I18N.add({"Graphics first": "الكارت أولاً", "Processor first": "المعالج أولاً", "Lean on the processor": "بيعتمدوا على المعالج", "Lean on the graphics card": "بيعتمدوا على الكارت", "Your pair limits at": "حد الثنائي بتاعك", "processor": "المعالج", "graphics": "الكارت", "Leans on comes from how each application uses the processor and the graphics card, not from the current pair. The pair figure in the cards above is the productivity bottleneck for your build.": "عمود (بيعتمد على) جاي من طريقة استخدام كل برنامج للمعالج والكارت، مش من الثنائي الحالي. رقم الثنائي في الكروت فوق هو عنق الزجاجة للإنتاجية في تجميعتك."});
 
 window.I18N && window.I18N.add({"Reference frame rates for # games": "معدلات إطارات مرجعية لـ # لعبة", "Vendor memory requirements for # applications": "متطلبات ذاكرة الشركة لـ # برنامج"});
+
+window.I18N && window.I18N.add({"# apps": "# برنامج", "#% processor": "#% معالج", "#% graphics": "#% كارت"});
