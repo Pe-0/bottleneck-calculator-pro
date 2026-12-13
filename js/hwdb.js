@@ -28,13 +28,14 @@
     box.appendChild(wrap);
     return wrap;
   }
-  function table(box, head, rows) {
+  function table(box, head, rows, onRow) {
     var t = el("table", "cmp-table lab-table"), h = el("tr");
     head.forEach(function (x) { h.appendChild(el("th", null, x)); });
     t.appendChild(h);
-    rows.forEach(function (r) {
+    rows.forEach(function (r, ri) {
       var tr = el("tr");
       r.forEach(function (c, i) { tr.appendChild(el(i ? "td" : "th", i ? null : "ltr", String(c))); });
+      if (onRow) { tr.className = "card-row"; tr.addEventListener("click", function () { onRow(ri); }); }
       t.appendChild(tr);
     });
     var w = el("div", "lab-scroll"); w.appendChild(t); box.appendChild(w);
@@ -107,7 +108,7 @@
               m.pcie5Gpu ? "Yes" : "No",
               ui.usd(m.priceUSD)
             ];
-          }));
+          }), function (i) { BCP.cards && BCP.cards.open("mobo", items[i].id); });
         host.appendChild(ui.note("Specs are curated from vendor pages. Prices are US street snapshots from " + MB.meta.asOf + ", not live quotes."));
       }
       rows();

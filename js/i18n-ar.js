@@ -1197,3 +1197,7 @@ window.I18N && window.I18N.add({"Benchmarks.": "البنشمارك.", "How the p
 window.I18N && window.I18N.frag({"(yours)": "(معالجك)"});
 
 window.I18N && window.I18N.add({"Relative gaming score per part": "درجة الألعاب النسبية لكل قطعة"});
+
+/* Component cards + a11y */
+window.I18N && window.I18N.add({"Skip to the content": "اتخطَّ إلى المحتوى", "Use in the calculator": "استخدمها في الحاسبة", "Clocks": "الترددات", "L3 cache": "ذاكرة L3", "Released": "سنة الإصدار", "Length": "الطول", "ATX 3.x": "ATX 3.x", "Read speed": "سرعة القراءة", "Prices are curated snapshots unless the card says otherwise.": "الأسعار لقطات مجمعة إلا لو الكارت بيقول غير كده.", "Data layer": "طبقة البيانات"});
+window.I18N && window.I18N.pat([["^Data layer: (.+)$", "طبقة البيانات: $1"]]);

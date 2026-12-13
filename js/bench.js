@@ -13,13 +13,14 @@
   function cb(c) { return B.cpu[c.id]; }
   function gsc(g) { return B.gpu[g.id]; }
   function sel() { return BCP.getSelection(); }
-  function table(box, head, rows) {
+  function table(box, head, rows, onRow) {
     var t = el("table", "cmp-table lab-table"), h = el("tr");
     head.forEach(function (x) { h.appendChild(el("th", null, x)); });
     t.appendChild(h);
-    rows.forEach(function (r) {
+    rows.forEach(function (r, ri) {
       var tr = el("tr");
       r.forEach(function (c, i) { tr.appendChild(el(i ? "td" : "th", i ? null : "ltr", String(c))); });
+      if (onRow) { tr.className = "card-row"; tr.addEventListener("click", function () { onRow(ri); }); }
       t.appendChild(tr);
     });
     var w = el("div", "lab-scroll"); w.appendChild(t); box.appendChild(w);
@@ -90,7 +91,7 @@
           return [i + 1, r.it.name, r.score, i === 0 ? "Best" : (best ? "-" + Math.round((1 - r.score / best) * 100) + "%" : "-"),
             pctShare(r.score, allScores) + "%", tdp ? (r.score / tdp).toFixed(2) : "-",
             r.it.legacy ? "Legacy estimate" : r.it.mobile ? "Laptop estimate" : "Current"];
-        }));
+        }), function (i) { if (BCP.cards) BCP.cards.open(isCpu ? "cpu" : "gpu", rows[i].it.id); });
       if (rows.length > 40) out.appendChild(ui.note("Showing the top 40 of " + rows.length + ". Use the search box to find a specific part."));
       out.appendChild(ui.note("Scores are relative (100 = the reference part in each category), rescaled from public benchmark suites. Legacy and laptop parts are estimates."));
     }
