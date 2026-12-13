@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 626 live · 🚧 81 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 632 live · 🚧 75 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -278,7 +278,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ✅ RAM Slots
 - ✅ Maximum RAM Capacity
 - ✅ RAM Speed Support
-- 🚧 PCIe Slot Configuration
+- ✅ PCIe Slot Configuration
 - ✅ M.2 Slot Configuration
 - ⏳ SATA Port Count
 - ⏳ USB Port Configuration
@@ -303,7 +303,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - 🚧 Quad Channel
 - ✅ XMP Profiles
 - ✅ EXPO Profiles
-- 🚧 RAM Compatibility Database
+- ✅ RAM Compatibility Database
 - 🚧 RAM Price History
 
 ### Storage Database
@@ -354,12 +354,12 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ⏳ Cooling Price History
 
 ### Case Database
-- 🚧 PC Case Catalog
-- 🚧 Case Form Factor
-- 🚧 Motherboard Support
+- ✅ PC Case Catalog
+- ✅ Case Form Factor
+- ✅ Motherboard Support
 - ✅ GPU Clearance
 - ✅ CPU Cooler Clearance
-- 🚧 Radiator Support
+- ✅ Radiator Support
 - 🚧 Fan Support
 - 🚧 Storage Support
 - 🚧 Case Dimensions
