@@ -1,0 +1,217 @@
+/* ============================================================
+ * PRICE HISTORY - weekly retail price movement per part.
+ * Layer: prices-live (BCP.pricesLive). Weekly US retail floor prices
+ * from the Pricify open dataset (CC BY 4.0), not live quotes. Only
+ * parts the feed matched to the catalog appear here; a part with no
+ * weekly series still shows its current week and last week's close.
+ * ============================================================ */
+(function () {
+  "use strict";
+  var BCP = window.BCP, ui = BCP.ui, el = ui.el, NS = "http://www.w3.org/2000/svg";
+  var PL = BCP.pricesLive;
+
+  var CATS = [
+    { key: "cpu", label: "CPUs", items: function () { return BCP.cpus.items; } },
+    { key: "gpu", label: "GPUs", items: function () { return BCP.gpus.items; } },
+    { key: "mobo", label: "Motherboards", items: function () { return BCP.motherboards.items; } },
+    { key: "ram", label: "Memory", items: function () { return BCP.memoryKits.items; } },
+    { key: "ssd", label: "SSDs", items: function () { return BCP.storage.items; } },
+    { key: "psu", label: "Power supplies", items: function () { return BCP.psus.items; } },
+    { key: "pcase", label: "Cases", items: function () { return BCP.cases.items; } }
+  ];
+
+  function cat(key) { for (var i = 0; i < CATS.length; i++) if (CATS[i].key === key) return CATS[i]; return CATS[0]; }
+  function nameOf(c, id) {
+    var items = c.items();
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i].name;
+    return id;
+  }
+  function seriesOf(catKey, id) { return (PL.history && PL.history[catKey] && PL.history[catKey][id]) || []; }
+  function rowsOf(catKey) {
+    var c = cat(catKey), priced = PL[catKey] || {}, out = [];
+    Object.keys(priced).forEach(function (id) {
+      var p = priced[id], s = seriesOf(catKey, id);
+      out.push({
+        id: id, name: nameOf(c, id), now: p.week_close, prev: p.prev_week_close,
+        wow: p.change_vs_prev_week_pct, low: p.week_low, high: p.week_high,
+        launch: p.launch_price, store: p.lowest_store_end, weeks: s.length, series: s
+      });
+    });
+    return out;
+  }
+  function pct(v) { return v == null ? "-" : (v > 0 ? "+" : "") + Number(v).toFixed(1) + "%"; }
+  function table(box, head, rows) {
+    var t = el("table", "cmp-table lab-table"), h = el("tr");
+    head.forEach(function (x) { h.appendChild(el("th", null, x)); });
+    t.appendChild(h);
+    rows.forEach(function (r) {
+      var tr = el("tr");
+      r.forEach(function (c, i) { tr.appendChild(el(i ? "td" : "th", i ? null : "ltr", String(c))); });
+      t.appendChild(tr);
+    });
+    var w = el("div", "lab-scroll"); w.appendChild(t); box.appendChild(w);
+    return t;
+  }
+  function stats(box, list) {
+    var d = el("div", "pw-stats");
+    list.forEach(function (s) {
+      var card = ui.stat(s[0], s[1], s[2]);
+      var strong = card.querySelector("strong");
+      if (strong) strong.className = (strong.className + " ltr").trim();
+      d.appendChild(card);
+    });
+    box.appendChild(d);
+    return d;
+  }
+  function pillRow(box, list, active, onPick) {
+    var wrap = el("div", "mk-chips");
+    list.forEach(function (x) {
+      var b = el("button", "mk-chip" + (x[0] === active ? " active" : ""), x[1]);
+      b.type = "button";
+      b.addEventListener("click", function () { onPick(x[0]); });
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+    return wrap;
+  }
+
+  // ---------- line chart ----------
+  function chart(box, series, label) {
+    var narrow = (window.innerWidth || 1024) < 700;
+    var W = narrow ? 360 : 760, H = 220, padL = narrow ? 44 : 54, padR = 16, padT = 16, padB = 28;
+    var s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", "0 0 " + W + " " + H);
+    s.setAttribute("class", "ch-svg");
+    s.style.minWidth = "0";
+    function add(t, a, txt) { var e = document.createElementNS(NS, t); Object.keys(a).forEach(function (k) { e.setAttribute(k, a[k]); }); if (txt != null) e.textContent = txt; s.appendChild(e); return e; }
+    if (!series.length) {
+      add("text", { x: W / 2, y: H / 2, "text-anchor": "middle", fill: "#5b5380", "font-size": 13 }, "No weekly series for this part yet");
+      box.appendChild(s);
+      return;
+    }
+    var vals = series.map(function (x) { return x[1]; });
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    if (mx === mn) { mx = mn + 1; }
+    var span = mx - mn, lo = mn - span * 0.15, hi = mx + span * 0.15;
+    function X(i) { return padL + (series.length === 1 ? (W - padL - padR) / 2 : i * (W - padL - padR) / (series.length - 1)); }
+    function Y(v) { return padT + (hi - v) * (H - padT - padB) / (hi - lo); }
+    for (var g = 0; g < 4; g++) {
+      var v = lo + (hi - lo) * g / 3, y = Y(v);
+      add("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "rgba(148,163,184,.22)", "stroke-width": 1 });
+      add("text", { x: padL - 8, y: y + 4, "text-anchor": "end", fill: "#5b5380", "font-size": 11 }, ui.usd(v));
+    }
+    var d = series.map(function (p, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join(" ");
+    add("path", { d: d, fill: "none", stroke: "#a78bfa", "stroke-width": 2.4, "stroke-linejoin": "round" });
+    var lastLabelY = -99;
+    series.forEach(function (p, i) {
+      var c = add("circle", { cx: X(i), cy: Y(p[1]), r: 4, fill: "#a78bfa", stroke: "#fff", "stroke-width": 1.5 });
+      var t = document.createElementNS(NS, "title"); t.textContent = p[0] + ": " + ui.usd(p[1]); c.appendChild(t);
+      var isKey = i === 0 || i === series.length - 1 || p[1] === mn || p[1] === mx;
+      if (isKey && Math.abs(Y(p[1]) - lastLabelY) > 12) {
+        var anch = i === 0 ? "start" : i === series.length - 1 ? "end" : "middle";
+        add("text", { x: X(i), y: Y(p[1]) - 10, "text-anchor": anch, fill: "#5b5380", "font-size": 11 }, ui.usd(p[1]));
+        lastLabelY = Y(p[1]);
+      }
+      if (!narrow || i % 2 === 0 || i === series.length - 1) {
+        add("text", { x: X(i), y: H - 8, "text-anchor": "middle", fill: "#5b5380", "font-size": 11 }, p[0]);
+      }
+    });
+    var wrap = el("div", "lab-scroll"); wrap.appendChild(s); box.appendChild(wrap);
+    var legend = el("p", "muted cmp-note", label);
+    box.appendChild(legend);
+  }
+
+  // ---------- 1. per-category table ----------
+  function historyTab(box) {
+    var st = ui.get("ph.cat", { cat: "cpu", sort: "drop", part: "" });
+    var P = ui.panel("Price history", "Weekly US retail prices, one point per week");
+    box.appendChild(P);
+
+    var host = el("div"); P.appendChild(host);
+
+    function draw() {
+      host.innerHTML = "";
+      pillRow(host, CATS.map(function (c) { return [c.key, c.label]; }), st.cat, function (v) { st.cat = v; st.part = ""; ui.set("ph.cat", st); draw(); });
+
+      var rows = rowsOf(st.cat);
+      var withSeries = rows.filter(function (r) { return r.weeks > 1; }).length;
+      var sel = null;
+      for (var i = 0; i < rows.length; i++) if (rows[i].id === st.part) sel = rows[i];
+      if (!sel) { for (var j = 0; j < rows.length; j++) if (rows[j].weeks > 1) { sel = rows[j]; break; } }
+      if (!sel) sel = rows[0];
+
+      var CH = ui.panel(nameOf(cat(st.cat), sel.id) + " price", sel.weeks > 1 ? "Weeks tracked: " + sel.weeks : "current week only");
+      host.appendChild(CH);
+      stats(CH, [
+        ["This week", ui.usd(sel.now)],
+        ["Last week", ui.usd(sel.prev)],
+        ["Week change", pct(sel.wow)],
+        [(PL.meta.weeksInHistory.length) + "-week low", ui.usd(sel.low)],
+        ["Lowest store", sel.store || "-"]
+      ]);
+      chart(CH, sel.series, "Weekly floor price, US stores. Hover a point for its week.");
+
+      var row2 = el("div", "cmp-controls"); host.appendChild(row2);
+      row2.appendChild(ui.field("Part", ui.select(rows.map(function (r) { return [r.id, r.name]; }), sel.id, function (v) { st.part = v; ui.set("ph.cat", st); draw(); })));
+      row2.appendChild(ui.field("Sort", ui.select([["drop", "Biggest drop"], ["rise", "Biggest rise"], ["low", "Price: low to high"], ["high", "Price: high to low"]], st.sort, function (v) { st.sort = v; ui.set("ph.cat", st); draw(); })));
+
+      var list = rows.slice().sort(function (a, b) {
+        if (st.sort === "drop") return (a.wow == null ? 99 : a.wow) - (b.wow == null ? 99 : b.wow);
+        if (st.sort === "rise") return (b.wow == null ? -99 : b.wow) - (a.wow == null ? -99 : a.wow);
+        if (st.sort === "high") return b.now - a.now;
+        return a.now - b.now;
+      });
+      host.appendChild(ui.note(list.length + " parts priced in this category, " + withSeries + " with a multi-week series."));
+      table(host, ["Part", "Now", "Last week", "Week change", PL.meta.weeksInHistory.length + "-week low", PL.meta.weeksInHistory.length + "-week high", "Weeks", "Lowest store"],
+        list.map(function (r) {
+          return [r.name, ui.usd(r.now), ui.usd(r.prev), pct(r.wow), ui.usd(r.low), ui.usd(r.high), r.weeks, r.store || "-"];
+        }));
+      host.appendChild(ui.note("Prices are weekly US retail floor prices (Pricify open dataset, CC BY 4.0), weeks " + (PL.meta.weeksInHistory[0] || "") + " to " + (PL.meta.weeksInHistory[PL.meta.weeksInHistory.length - 1] || "") + " " + PL.meta.from.slice(0, 4) + ". Not live quotes, and only parts the feed matched to the catalog are listed."));
+    }
+    draw();
+  }
+
+  // ---------- 2. movers ----------
+  function moversTab(box) {
+    var P = ui.panel("This week's movers", "Biggest week-over-week price changes across the catalog");
+    box.appendChild(P);
+
+    var all = [];
+    CATS.forEach(function (c) {
+      rowsOf(c.key).forEach(function (r) { r.cat = c.label; r.catKey = c.key; all.push(r); });
+    });
+    var tracked = all.filter(function (r) { return r.wow != null; });
+    var drops = tracked.slice().sort(function (a, b) { return a.wow - b.wow; }).filter(function (r) { return r.wow < 0; }).slice(0, 10);
+    var rises = tracked.slice().sort(function (a, b) { return b.wow - a.wow; }).filter(function (r) { return r.wow > 0; }).slice(0, 10);
+
+    stats(P, [
+      ["Parts tracked", tracked.length],
+      ["Weeks in the feed", PL.meta.weeksInHistory.length],
+      ["Fell this week", tracked.filter(function (r) { return r.wow < 0; }).length],
+      ["Rose this week", tracked.filter(function (r) { return r.wow > 0; }).length]
+    ]);
+
+    P.appendChild(el("h3", null, "Fell the most"));
+    if (!drops.length) P.appendChild(ui.note("Nothing in the catalog fell this week."));
+    else table(P, ["Part", "Category", "Now", "Last week", "Week change"],
+      drops.map(function (r) { return [r.name, r.cat, ui.usd(r.now), ui.usd(r.prev), pct(r.wow)]; }));
+
+    P.appendChild(el("h3", null, "Rose the most"));
+    if (!rises.length) P.appendChild(ui.note("Nothing in the catalog rose this week."));
+    else table(P, ["Part", "Category", "Now", "Last week", "Week change"],
+      rises.map(function (r) { return [r.name, r.cat, ui.usd(r.now), ui.usd(r.prev), pct(r.wow)]; }));
+
+    P.appendChild(ui.note("A week change compares this week's floor price with last week's close. One week is noise on a single model, so treat a single move as a signal to look, not a reason to buy."));
+    P.appendChild(ui.note("Data: " + PL.meta.source + ". Attribution: " + PL.meta.attribution + " (" + PL.meta.license + ")."));
+  }
+
+  BCP.addHub({
+    key: "phist", label: "Price history", before: "dash",
+    title: "Price history.",
+    intro: "How each part's weekly US retail price moved: this week, the weeks before it, the low and high of the run, and which store is cheapest right now.",
+    subs: [
+      { id: "part", label: "By part", render: historyTab },
+      { id: "movers", label: "Movers", render: moversTab }
+    ]
+  });
+})();

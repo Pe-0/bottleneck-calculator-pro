@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 632 live · 🚧 75 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 636 live · 🚧 71 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -241,7 +241,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ✅ CPU PCIe Support
 - ✅ CPU Benchmark Scores
 - ✅ CPU Release Date
-- 🚧 CPU Price History
+- ✅ CPU Price History
 - ✅ CPU Gaming Performance
 - ✅ CPU Productivity Performance
 
@@ -266,7 +266,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ✅ GPU Benchmark Scores
 - ✅ GPU Gaming Performance
 - ✅ GPU Release Date
-- 🚧 GPU Price History
+- ✅ GPU Price History
 
 ### Motherboard Database
 - ✅ Motherboard Catalog
@@ -304,7 +304,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ✅ XMP Profiles
 - ✅ EXPO Profiles
 - ✅ RAM Compatibility Database
-- 🚧 RAM Price History
+- ✅ RAM Price History
 
 ### Storage Database
 - ✅ SSD Catalog
@@ -365,7 +365,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - 🚧 Case Dimensions
 - 🚧 Front Panel Ports
 - 🚧 Case Airflow Rating
-- 🚧 Case Price History
+- ✅ Case Price History
 
 ## 9. Component Comparison Center
 - ✅ CPU Comparison

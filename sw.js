@@ -37,6 +37,7 @@ var ASSETS = [
   "js/studio.js?v=pl20261213a",
   "js/specs.js?v=pl20261213a",
   "js/hwdb.js?v=pl20261213a",
+  "js/phist.js?v=pl20261213a",
   "js/search.js?v=pl20261213a",
   "js/qr.js?v=pl20261213a",
   "js/reports.js?v=pl20261213a",
