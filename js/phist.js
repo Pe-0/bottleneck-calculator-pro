@@ -151,9 +151,11 @@
     function draw() {
       host.innerHTML = "";
       pillRow(host, CATS.map(function (c) { return [c.key, c.label]; }), st.cat, function (v) { st.cat = v; st.part = ""; ui.set("ph.cat", st); draw(); });
-
       var rows = rowsOf(st.cat);
       var withSeries = rows.filter(function (r) { return r.weeks > 1; }).length;
+      var coverageNote = "Weekly coverage: " + withSeries + " of " + rows.length + " parts in this catalog.";
+      host.appendChild(ui.note(coverageNote));
+      host.appendChild(ui.note("Parts with one week of data show their current week only."));
       var sel = null;
       for (var i = 0; i < rows.length; i++) if (rows[i].id === st.part) sel = rows[i];
       if (!sel) { for (var j = 0; j < rows.length; j++) if (rows[j].weeks > 1) { sel = rows[j]; break; } }

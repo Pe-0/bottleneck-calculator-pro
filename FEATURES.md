@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 651 live · 🚧 56 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 652 live · 🚧 55 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -1034,7 +1034,7 @@ _PWA + data transparency page are stage S20. Live price APIs are parked with the
 - 🚧 Prebuilt PC Recommendation Engine
 - ✅ Upgrade Advisor
 - ✅ Power Consumption & PSU Calculator
-- 🚧 Game & Software Performance Database
+- ✅ Game & Software Performance Database
 - ⏳ Historical Pricing & Price Tracking
 - ✅ AI Hardware Assistant
 - 🚧 Community Builds & Sharing
