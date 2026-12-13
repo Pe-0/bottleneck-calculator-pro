@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 650 live · 🚧 57 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 651 live · 🚧 56 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -796,7 +796,7 @@ _Shareable build links are live; print/PDF/CSV/QR export is stage S15._
 - ✅ Data Deduplication
 - ✅ Data Validation
 - ✅ Data Integrity Checks
-- 🚧 Database Versioning
+- ✅ Database Versioning
 - ✅ Database Backup
 - ✅ Database Restore
 - ⏳ Database Migration
