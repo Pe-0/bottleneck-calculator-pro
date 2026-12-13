@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 636 live · 🚧 71 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 639 live · 🚧 68 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -73,7 +73,7 @@ _Accounts are live via Supabase: email/password signup with mandatory email conf
 - ✅ 4K Bottleneck Analysis
 - ✅ Gaming Bottleneck Analysis
 - ✅ Productivity Bottleneck Analysis
-- 🚧 Rendering Bottleneck Analysis
+- ✅ Rendering Bottleneck Analysis
 - ✅ Streaming Bottleneck Analysis
 - ✅ Multi-Tasking Bottleneck Analysis
 - ✅ Workload-Based Analysis
@@ -81,13 +81,13 @@ _Accounts are live via Supabase: email/password signup with mandatory email conf
 - ✅ Software-Specific Bottleneck Analysis
 - ✅ Bottleneck Visualization
 - ✅ Bottleneck Impact Breakdown
-- 🚧 Bottleneck Explanation Engine
+- ✅ Bottleneck Explanation Engine
 - ✅ Bottleneck Reduction Recommendations
 - ✅ Alternative Component Recommendations
 - ✅ Bottleneck-Free Build Suggestions
 - ✅ Bottleneck Analysis History
 - ✅ Bottleneck Comparison
-- 🚧 Bottleneck Confidence Score
+- ✅ Bottleneck Confidence Score
 
 ## 4. Hardware Compatibility Engine
 - ✅ CPU & Motherboard Compatibility
