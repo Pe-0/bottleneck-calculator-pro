@@ -84,6 +84,12 @@
       qi.addEventListener("input", function () { st.q = qi.value; ui.set("bn.game", st); draw(); });
       var tools = el("div", "mk-tools"); tools.appendChild(qi); out.appendChild(tools);
 
+      if (!rows.length) {
+        ui.empty(out, "No parts match this search.", "Clear the search box or include legacy and laptop parts.", "Reset filters", function () {
+          st.brand = "all"; st.legacy = 1; st.q = ""; ui.set("bn.game", st); draw();
+        });
+        return;
+      }
       out.appendChild(ui.note(rows.length + " parts with a gaming score."));
       table(out, ["Rank", "Part", "Gaming score", "Gap to the best", "Percentile", "Score per watt", "Data"],
         rows.slice(0, 40).map(function (r, i) {

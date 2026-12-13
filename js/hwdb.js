@@ -97,6 +97,12 @@
           if (st.sort === "ram") return b.maxRamGB - a.maxRamGB;
           return a.name < b.name ? -1 : 1;
         });
+        if (!items.length) {
+          ui.empty(host, "No boards match these filters.", "Widen the socket or memory filter, or clear the search box.", "Reset filters", function () {
+            st.socket = "all"; st.ram = "all"; st.ff = "all"; st.p5 = "any"; st.q = ""; ui.set("hwdb.boards", st); draw();
+          });
+          return;
+        }
         host.appendChild(ui.note(items.length + " of " + MB.items.length + " boards match."));
         table(host, ["Board", "Socket", "Chipset", "Form factor", "Memory", "Slots", "Max RAM", "M.2 slots", "PCIe 5.0 x16", "Price"],
           items.map(function (m) {

@@ -35,6 +35,22 @@
     }
   };
 
+  // Shared empty state: what to show when a filter, search or data gap leaves nothing.
+  ui.empty = function (host, title, body, actionLabel, onAction) {
+    var w = ui.el("div", "empty-state");
+    w.appendChild(ui.el("div", "empty-mark", "\u2315"));
+    w.appendChild(ui.el("h4", null, title));
+    if (body) w.appendChild(ui.el("p", "muted", body));
+    if (actionLabel && onAction) {
+      var b = ui.el("button", "btn btn-ghost empty-btn", actionLabel);
+      b.type = "button";
+      b.addEventListener("click", onAction);
+      w.appendChild(b);
+    }
+    host.appendChild(w);
+    return w;
+  };
+
   var hubs = [];
   function hideAllViews() { document.querySelectorAll(".view").forEach(function (v) { v.classList.add("hidden"); }); }
 

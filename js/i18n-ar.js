@@ -1201,3 +1201,6 @@ window.I18N && window.I18N.add({"Relative gaming score per part": "درجة ال
 /* Component cards + a11y */
 window.I18N && window.I18N.add({"Skip to the content": "اتخطَّ إلى المحتوى", "Use in the calculator": "استخدمها في الحاسبة", "Clocks": "الترددات", "L3 cache": "ذاكرة L3", "Released": "سنة الإصدار", "Length": "الطول", "ATX 3.x": "ATX 3.x", "Read speed": "سرعة القراءة", "Prices are curated snapshots unless the card says otherwise.": "الأسعار لقطات مجمعة إلا لو الكارت بيقول غير كده.", "Data layer": "طبقة البيانات"});
 window.I18N && window.I18N.pat([["^Data layer: (.+)$", "طبقة البيانات: $1"]]);
+
+/* Empty states */
+window.I18N && window.I18N.add({"No boards match these filters.": "مفيش لوحات مطابقة للفلاتر دي.", "Widen the socket or memory filter, or clear the search box.": "وسّع فلتر المقبس أو الذاكرة، أو امسح خانة البحث.", "Reset filters": "صفّر الفلاتر", "No parts match this search.": "مفيش قطع مطابقة للبحث ده.", "Clear the search box or include legacy and laptop parts.": "امسح خانة البحث أو خلي القطع القديمة واللابتوب ظاهرة."});
