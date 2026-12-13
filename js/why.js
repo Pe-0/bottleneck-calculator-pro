@@ -114,7 +114,7 @@
 
     stats(out, [
       ["Confidence", score + "%"],
-      ["Checks passed", rows.length === 0 ? "All" : (rows.length) + " gaps"],
+      ["Gaps found", rows.filter(function (r) { return r[1] > 0; }).length],
       ["Benchmark layer", (BCP.benchmarks.meta && BCP.benchmarks.meta.asOf) || "n/a"],
       ["Hardware layer", (BCP.cpus.meta && BCP.cpus.meta.asOf) || "n/a"]
     ]);
