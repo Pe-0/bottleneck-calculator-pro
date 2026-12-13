@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 649 live · 🚧 58 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 650 live · 🚧 57 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -997,7 +997,7 @@ _PWA + data transparency page are stage S20. Live price APIs are parked with the
 - ✅ Interactive Component Cards
 - ✅ Hardware Specification Cards
 - ✅ Animated Performance Indicators
-- 🚧 Interactive Charts
+- ✅ Interactive Charts
 - ✅ Dynamic Build Preview
 - ✅ Real-Time Build Updates
 - ⏳ Real-Time Price Updates

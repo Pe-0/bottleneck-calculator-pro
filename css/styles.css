@@ -946,3 +946,4 @@ html.is-rtl .skip-link:focus { right: 12px; }
 .empty-state p { margin: 0 auto 12px; max-width: 430px; }
 .empty-btn { margin-top: 2px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); padding: 9px 16px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
 .empty-btn:hover { border-color: var(--accent); background: var(--accent); color: #fff; }
+.ch-readout { margin: 6px 0 0; min-height: 18px; font-variant-numeric: tabular-nums; }

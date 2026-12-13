@@ -19,7 +19,7 @@
     series.forEach(function (se, i) { add(s, "rect", { x: 220 + i * 150, y: 6, width: 12, height: 12, rx: 3, fill: se.color }); add(s, "text", { x: 238 + i * 150, y: 16, fill: "#5b5380", "font-size": 12 }, se.name); });
     rows.forEach(function (r, i) {
       var y = 30 + i * rh; add(s, "text", { x: 210, y: y + 9 + (series.length - 1) * 6, fill: "#2d2350", "font-size": 13, "text-anchor": "end" }, r.label);
-      r.vals.forEach(function (v, j) { var w = Math.max(2, v / mx * 420); var rc = add(s, "rect", { x: 220, y: y + j * 12, width: w, height: 10, rx: 3, fill: series[j].color }); var ti = document.createElementNS(NS, "title"); ti.textContent = r.label + ": " + Math.round(v) + unit; rc.appendChild(ti); add(s, "text", { x: 226 + w, y: y + j * 12 + 9, fill: "#5b5380", "font-size": 11 }, Math.round(v) + unit); });
+      r.vals.forEach(function (v, j) { var w = Math.max(2, v / mx * 420); var rc = add(s, "rect", { x: 220, y: y + j * 12, width: w, height: 10, rx: 3, fill: series[j].color }); var ti = document.createElementNS(NS, "title"); ti.textContent = r.label + ": " + Math.round(v) + unit; rc.appendChild(ti); rc.style.cursor = "pointer"; rc.addEventListener("pointerenter", function () { this.setAttribute("stroke", "#fff"); this.setAttribute("stroke-width", "1.5"); }); rc.addEventListener("pointerleave", function () { this.removeAttribute("stroke"); this.removeAttribute("stroke-width"); }); add(s, "text", { x: 226 + w, y: y + j * 12 + 9, fill: "#5b5380", "font-size": 11 }, Math.round(v) + unit); });
     });
     var wrap = el("div", "lab-scroll"); wrap.appendChild(s); P.appendChild(wrap);
   }

@@ -116,7 +116,26 @@
         add("text", { x: X(i), y: H - 8, "text-anchor": "middle", fill: "#5b5380", "font-size": 11 }, p[0]);
       }
     });
+    // Pointer readout: hover or tap a week and the exact price shows under the chart.
+    var step = series.length === 1 ? 0 : (W - padL - padR) / (series.length - 1);
+    var guide = add("line", { x1: X(0), y1: padT, x2: X(0), y2: H - padB, stroke: "rgba(167,139,250,.65)", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0 });
+    var readout = el("p", "muted ch-readout ltr", "Hover or tap a week to read its price.");
+    function showAt(ev) {
+      var r = s.getBoundingClientRect();
+      if (!r.width) return;
+      var vx = (ev.clientX - r.left) * (W / r.width);
+      var i = step ? Math.round((vx - padL) / step) : 0;
+      i = Math.max(0, Math.min(series.length - 1, i));
+      guide.setAttribute("x1", X(i)); guide.setAttribute("x2", X(i)); guide.setAttribute("opacity", 1);
+      var line = series[i][0] + " \u00b7 " + ui.usd(series[i][1]);
+      if (i > 0 && series[i - 1][1]) line += " \u00b7 " + pct((series[i][1] - series[i - 1][1]) / series[i - 1][1] * 100);
+      readout.textContent = line;
+    }
+    s.addEventListener("pointermove", showAt);
+    s.addEventListener("pointerdown", showAt);
+    s.addEventListener("pointerleave", function () { guide.setAttribute("opacity", 0); readout.textContent = "Hover or tap a week to read its price."; });
     var wrap = el("div", "lab-scroll"); wrap.appendChild(s); box.appendChild(wrap);
+    box.appendChild(readout);
     var legend = el("p", "muted cmp-note", label);
     box.appendChild(legend);
   }
