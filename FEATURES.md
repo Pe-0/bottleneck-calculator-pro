@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 641 live · 🚧 66 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 644 live · 🚧 63 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -179,9 +179,9 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ✅ Performance Per Watt
 - ✅ Performance Per Dollar
 - ✅ FPS Per Dollar
-- 🚧 Real-World Performance Analysis
-- 🚧 Synthetic Benchmark Analysis
-- 🚧 Gaming Benchmark Analysis
+- ✅ Real-World Performance Analysis
+- ✅ Synthetic Benchmark Analysis
+- ✅ Gaming Benchmark Analysis
 - ✅ Workload Benchmark Analysis
 - ✅ Frame Time Analysis
 - ✅ Performance Stability Score

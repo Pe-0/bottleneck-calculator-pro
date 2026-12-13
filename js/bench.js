@@ -1,0 +1,189 @@
+/* ============================================================
+ * BENCH - benchmark analysis: gaming ranking, multi-core ranking,
+ * and a real-world summary of the current build across the game list.
+ * All scores come from the benchmarks layer (relative performance,
+ * rescaled from public suites) and are estimates, not measurements.
+ * ============================================================ */
+(function () {
+  "use strict";
+  var BCP = window.BCP, ui = BCP.ui, eng = BCP.engine, el = ui.el;
+  var B = BCP.benchmarks;
+  var RES = [["p1080", "1080p"], ["p1440", "1440p"], ["p2160", "4K"]];
+
+  function cb(c) { return B.cpu[c.id]; }
+  function gsc(g) { return B.gpu[g.id]; }
+  function sel() { return BCP.getSelection(); }
+  function table(box, head, rows) {
+    var t = el("table", "cmp-table lab-table"), h = el("tr");
+    head.forEach(function (x) { h.appendChild(el("th", null, x)); });
+    t.appendChild(h);
+    rows.forEach(function (r) {
+      var tr = el("tr");
+      r.forEach(function (c, i) { tr.appendChild(el(i ? "td" : "th", i ? null : "ltr", String(c))); });
+      t.appendChild(tr);
+    });
+    var w = el("div", "lab-scroll"); w.appendChild(t); box.appendChild(w);
+    return t;
+  }
+  function stats(box, list) {
+    var d = el("div", "pw-stats");
+    list.forEach(function (s) {
+      var card = ui.stat(s[0], s[1], s[2]);
+      var strong = card.querySelector("strong");
+      if (strong) strong.className = (strong.className + " ltr").trim();
+      d.appendChild(card);
+    });
+    box.appendChild(d);
+    return d;
+  }
+  function pillRow(box, list, active, onPick) {
+    var wrap = el("div", "mk-chips");
+    list.forEach(function (x) {
+      var b = el("button", "mk-chip" + (x[0] === active ? " active" : ""), x[1]);
+      b.type = "button";
+      b.addEventListener("click", function () { onPick(x[0]); });
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+    return wrap;
+  }
+  function pctShare(score, all) {
+    var below = all.filter(function (x) { return x <= score; }).length;
+    return Math.round(below / all.length * 100);
+  }
+
+  // ---------- 1. gaming ranking ----------
+  function gamingTab(box) {
+    var st = ui.get("bn.game", { kind: "cpu", brand: "all", legacy: 1, q: "" });
+    var P = ui.panel("Gaming benchmark ranking", "Relative gaming score per part");
+    box.appendChild(P);
+    var out = el("div"); P.appendChild(out);
+
+    function draw() {
+      out.innerHTML = "";
+      pillRow(out, [["cpu", "Processors"], ["gpu", "Graphics cards"]], st.kind, function (v) { st.kind = v; ui.set("bn.game", st); draw(); });
+
+      var isCpu = st.kind === "cpu";
+      var rows = (isCpu ? BCP.cpus.items : BCP.gpus.items).map(function (it) {
+        var s = isCpu ? (cb(it) ? cb(it).gaming : null) : gsc(it);
+        return s == null ? null : { it: it, score: s };
+      }).filter(Boolean);
+      if (st.legacy === 0) rows = rows.filter(function (r) { return !r.it.legacy && !r.it.mobile; });
+      if (st.brand !== "all") rows = rows.filter(function (r) { return r.it.brand === st.brand; });
+      var ql = (st.q || "").toLowerCase();
+      if (ql) rows = rows.filter(function (r) { return r.it.name.toLowerCase().indexOf(ql) >= 0; });
+      rows.sort(function (a, b) { return b.score - a.score; });
+      var allScores = rows.map(function (r) { return r.score; });
+      var best = rows.length ? rows[0].score : 1;
+
+      var row2 = el("div", "cmp-controls"); out.appendChild(row2);
+      row2.appendChild(ui.field("Brand", ui.select([["all", "All"], ["AMD", "AMD"], ["Intel", "Intel"], ["NVIDIA", "NVIDIA"]], st.brand, function (v) { st.brand = v; ui.set("bn.game", st); draw(); })));
+      row2.appendChild(ui.field("Legacy and laptop parts", ui.select([["1", "Include"], ["0", "Hide"]], String(st.legacy), function (v) { st.legacy = +v; ui.set("bn.game", st); draw(); })));
+      var qi = el("input"); qi.type = "search"; qi.placeholder = "Search a part"; qi.value = st.q;
+      qi.addEventListener("input", function () { st.q = qi.value; ui.set("bn.game", st); draw(); });
+      var tools = el("div", "mk-tools"); tools.appendChild(qi); out.appendChild(tools);
+
+      out.appendChild(ui.note(rows.length + " parts with a gaming score."));
+      table(out, ["Rank", "Part", "Gaming score", "Gap to the best", "Percentile", "Score per watt", "Data"],
+        rows.slice(0, 40).map(function (r, i) {
+          var tdp = r.it.tdpW || null;
+          return [i + 1, r.it.name, r.score, i === 0 ? "Best" : (best ? "-" + Math.round((1 - r.score / best) * 100) + "%" : "-"),
+            pctShare(r.score, allScores) + "%", tdp ? (r.score / tdp).toFixed(2) : "-",
+            r.it.legacy ? "Legacy estimate" : r.it.mobile ? "Laptop estimate" : "Current"];
+        }));
+      if (rows.length > 40) out.appendChild(ui.note("Showing the top 40 of " + rows.length + ". Use the search box to find a specific part."));
+      out.appendChild(ui.note("Scores are relative (100 = the reference part in each category), rescaled from public benchmark suites. Legacy and laptop parts are estimates."));
+    }
+    draw();
+  }
+
+  // ---------- 2. multi-core ranking ----------
+  function synthTab(box) {
+    var P = ui.panel("Multi-core benchmark ranking", "Productivity score next to gaming score");
+    box.appendChild(P);
+    var out = el("div"); P.appendChild(out);
+
+    var rows = BCP.cpus.items.map(function (c) {
+      var b = cb(c);
+      if (!b || c.mobile) return null;
+      return { it: c, game: b.gaming, prod: b.productivity };
+    }).filter(Boolean);
+    rows.sort(function (a, b) { return b.prod - a.prod; });
+    var best = rows.length ? rows[0].prod : 1;
+
+    var cur = sel().cpu;
+    stats(out, [
+      ["Processors ranked", rows.length],
+      ["Best multi-core", rows.length ? rows[0].it.name : "-"],
+      ["Your processor", cur ? cur.name : "-"],
+      ["Your multi-core rank", (function () {
+        if (!cur) return "-";
+        for (var i = 0; i < rows.length; i++) if (rows[i].it.id === cur.id) return "#" + (i + 1) + " of " + rows.length;
+        return "-";
+      })()]
+    ]);
+
+    table(out, ["Rank", "Processor", "Multi-core", "Gaming", "Gaming vs multi-core", "Cores", "Score per watt"],
+      rows.slice(0, 30).map(function (r, i) {
+        var ratio = r.prod ? Math.round(r.game / r.prod * 100) : 0;
+        var tdp = r.it.tdpW || null;
+        return [i + 1, r.it.name + (cur && cur.id === r.it.id ? " (yours)" : ""), r.prod, r.game,
+          ratio + "%", r.it.cores, tdp ? (r.prod / tdp).toFixed(2) : "-"];
+      }));
+    out.appendChild(ui.note("A gaming-to-multi-core ratio near 100% means the chip is even across both; well above 100% means it is built for games, well below means it is built for multi-threaded work."));
+    out.appendChild(ui.note("Showing the top 30 by multi-core score. Scores are relative estimates from public suites."));
+  }
+
+  // ---------- 3. real world ----------
+  function realTab(box) {
+    var P = ui.panel("Real-world summary", "What the current build averages across the game list");
+    box.appendChild(P);
+    var out = el("div"); P.appendChild(out);
+
+    var s = sel();
+    if (!s.cpu || !s.gpu || !cb(s.cpu) || !gsc(s.gpu)) {
+      out.appendChild(ui.note("Pick a processor and a graphics card in the calculator to see the summary."));
+      return;
+    }
+    var c = cb(s.cpu).gaming, g = gsc(s.gpu);
+    var games = BCP.games.items;
+    function fpsAt(res) {
+      return games.map(function (gm) { return eng.gameFps(gm, c, g, res, s.workload, s.gpu.vramGB); });
+    }
+    var per = {}, avg = {};
+    RES.forEach(function (r) {
+      per[r[0]] = fpsAt(r[0]);
+      avg[r[0]] = Math.round(per[r[0]].reduce(function (a, b) { return a + b; }, 0) / games.length);
+    });
+    var smooth = per.p1080.filter(function (f) { return f >= 60; }).length;
+    var high = per.p1080.filter(function (f) { return f >= 144; }).length;
+    var drop = avg.p1080 ? Math.round((1 - avg.p2160 / avg.p1080) * 100) : 0;
+
+    stats(out, [
+      ["Average at 1080p", avg.p1080 + " fps"],
+      ["Average at 1440p", avg.p1440 + " fps"],
+      ["Average at 4K", avg.p2160 + " fps"],
+      ["Games over 60 fps at 1080p", smooth + " of " + games.length]
+    ]);
+    out.appendChild(ui.note("At 1080p " + high + " of " + games.length + " games clear 144 fps, and going from 1080p to 4K costs about " + drop + "% of the average frame rate."));
+
+    out.appendChild(el("h3", null, "Per game at 1080p"));
+    table(out, ["Game", "1080p", "1440p", "4K", "CPU-sensitive"],
+      games.map(function (gm, i) {
+        return [gm.name, per.p1080[i] + " fps", per.p1440[i] + " fps", per.p2160[i] + " fps",
+          gm.cpuWeight >= 0.7 ? "Yes" : gm.cpuWeight >= 0.5 ? "Partly" : "No"];
+      }));
+    out.appendChild(ui.note("Frame rates are estimates from the curated game demand data and the two scores, at ultra-ish settings with no upscaling. They are not measurements of your machine."));
+  }
+
+  BCP.addHub({
+    key: "bench", label: "Benchmarks", before: "dash",
+    title: "Benchmarks.",
+    intro: "How the parts rank against each other in games and in multi-threaded work, and what the current build averages across the game list.",
+    subs: [
+      { id: "game", label: "Gaming", render: gamingTab },
+      { id: "synth", label: "Multi-core", render: synthTab },
+      { id: "real", label: "Real world", render: realTab }
+    ]
+  });
+})();
