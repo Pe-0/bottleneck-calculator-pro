@@ -303,17 +303,19 @@
       var verdict = row[4];
       var wrap = el("div", "warn " + (verdict === "Balanced" ? "ok" : verdict === "Slight limit" ? "warn" : "bad"));
       var head = el("div", "chk-head");
-      head.appendChild(el("strong", null, row[0] + " \u00b7 " + verdict));
+      head.appendChild(el("strong", null, row[0]));
+      head.appendChild(el("span", "chk-tag", verdict));
       wrap.appendChild(head);
       var d = el("div", "chk-detail");
-      d.appendChild(el("span", null, row[2] + " limit: "));
-      d.appendChild(el("span", "ltr", row[1]));
-      if (row[3] && row[3] !== "-") { d.appendChild(el("span", null, "  \u00b7  Average ")); d.appendChild(el("span", "ltr", row[3])); }
+      d.appendChild(el("span", null, row[2]));
+      d.appendChild(el("span", "ltr", " " + row[1]));
+      if (row[3] && row[3] !== "-") { d.appendChild(el("span", "ltr", "  \u00b7  " + row[3])); }
       wrap.appendChild(d);
       list.appendChild(wrap);
     });
     P.appendChild(list);
-    P.appendChild(ui.note("Average fps is the mean across the " + ((BCP.games && BCP.games.items.length) || 0) + " games in the database, scaled from the relative scores at native resolution on high presets, so it is an estimate rather than a measurement. A pair that looks balanced at 1440p usually looks processor limited at 1080p and graphics limited at 4K, which is the normal shape of this table."));
+    P.appendChild(ui.note("Average fps is the mean across the games in the database, scaled from the relative scores at native resolution on high presets, so it is an estimate rather than a measurement."));
+    P.appendChild(ui.note("A pair that looks balanced at 1440p usually looks processor limited at 1080p and graphics limited at 4K, which is the normal shape of this list."));
   }
 
   BCP.addHub({
