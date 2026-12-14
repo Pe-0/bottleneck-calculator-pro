@@ -947,3 +947,15 @@ html.is-rtl .skip-link:focus { right: 12px; }
 .empty-btn { margin-top: 2px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); padding: 9px 16px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
 .empty-btn:hover { border-color: var(--accent); background: var(--accent); color: #fff; }
 .ch-readout { margin: 6px 0 0; min-height: 18px; font-variant-numeric: tabular-nums; }
+
+/* ============ Build validation checklist ============ */
+.chk-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.chk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.chk-head strong { font-size: 0.92rem; font-weight: 600; }
+.chk-tag { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); white-space: nowrap; }
+.chk-tag.pass { color: var(--good); }
+.chk-tag.warn { color: var(--mid); }
+.chk-tag.fail { color: var(--bad); }
+.chk-fact { margin-top: 4px; font-size: 0.8rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.chk-detail { margin-top: 4px; font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+@media (max-width: 720px) { .chk-head { flex-wrap: wrap; } }
