@@ -90,10 +90,10 @@
       rows.slice(0, 8).forEach(function (r, i) {
         var b = r.b;
         var wrap = el("div", "warn " + (i === 0 ? "ok" : "info"));
-        var head = el("div", "chk-head");
+        var head = el("div", "chk-head rk-head");
         head.appendChild(el("span", "chk-tag ltr", "#" + (i + 1)));
         head.appendChild(el("strong", "ltr", short(b.cpu.name) + " + " + short(b.gpu.name)));
-        head.appendChild(el("span", "chk-tag", r.score + " / 100"));
+        head.appendChild(el("span", "chk-tag rk-score ltr", r.score + " / 100"));
         wrap.appendChild(head);
         var d = el("div", "chk-detail");
         d.appendChild(el("span", "ltr", ui.usd(b.total)));
