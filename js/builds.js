@@ -113,6 +113,8 @@
 
   BCP.buildsApi = { cands: cands, rank: rank, TIERS: TIERS, wlOf: wlOf };
 
+  BCP.buildRank = { cands: cands, rank: rank, load: load, fpsFor: fpsFor, wlOf: wlOf, TIERS: TIERS };
+
   document.addEventListener("DOMContentLoaded", function () {
     BCP.addHub({ key: "builds", label: "Builds", before: "dash", title: "Recommended builds.", intro: "Part lists picked by the engine for your tier, use, game or software, with ratings and alternatives. Load any of them into the Calculator.",
       subs: [{ id: "rec", label: "Recommended builds", render: recommend }, { id: "game", label: "By game", render: byGame }, { id: "tier", label: "Value by tier", render: monthly }] });

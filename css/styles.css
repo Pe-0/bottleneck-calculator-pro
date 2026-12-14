@@ -948,6 +948,9 @@ html.is-rtl .skip-link:focus { right: 12px; }
 .empty-btn:hover { border-color: var(--accent); background: var(--accent); color: #fff; }
 .ch-readout { margin: 6px 0 0; min-height: 18px; font-variant-numeric: tabular-nums; }
 
+/* ============ Smart ranking ============ */
+.rk-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0 6px; }
+.rk-load { margin-top: 8px; }
 /* ============ Build validation checklist ============ */
 .chk-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .chk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
