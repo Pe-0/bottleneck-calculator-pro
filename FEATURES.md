@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 671 live · 🚧 36 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 677 live · 🚧 30 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -286,7 +286,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ⏳ Wi-Fi Support
 - ⏳ Bluetooth Support
 - ⏳ BIOS Version
-- 🚧 Motherboard Price History
+- ✅ Motherboard Price History
 
 ### RAM Database
 - ✅ RAM Catalog
@@ -321,7 +321,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ⏳ DRAM Cache
 - ⏳ NAND Type
 - ✅ Form Factor
-- 🚧 Storage Price History
+- ✅ Storage Price History
 
 ### PSU Database
 - ✅ PSU Catalog
@@ -335,7 +335,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ✅ EPS Connectors
 - ⏳ PSU Dimensions
 - ⏳ PSU Tier Database
-- 🚧 PSU Price History
+- ✅ PSU Price History
 
 ### Cooling Database
 - ✅ CPU Cooler Catalog
@@ -425,8 +425,8 @@ _Parked: waiting on eBay developer API approval (manual review). Zero-spend rule
 - ✅ Price Tracking
 - ✅ Price History
 - ⏳ Price Alerts
-- 🚧 Discount Tracking
-- 🚧 Deals & Offers
+- ✅ Discount Tracking
+- ✅ Deals & Offers
 - ⏳ Featured Products
 - ⏳ Best Sellers
 - ⏳ New Arrivals
@@ -972,7 +972,7 @@ _PWA + data transparency page are stage S20. Live price APIs are parked with the
 - ⏳ Live Price API Integration
 - ⏳ Live Stock API Integration
 - ⏳ Hardware News Feed
-- 🚧 Hardware Release Calendar
+- ✅ Hardware Release Calendar
 - ⏳ Upcoming Hardware Tracker
 - ⏳ Hardware Roadmap
 - ⏳ Price Prediction Engine

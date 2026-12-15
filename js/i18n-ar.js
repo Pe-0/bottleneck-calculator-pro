@@ -1486,3 +1486,36 @@ window.I18N && window.I18N.add({
   "Weekly feed prices are the floor price in US stores for the week in the header, not live quotes. Curated prices are the 2025-Q3 snapshot the catalog ships with. The case is shown at its curated price only: the feed's case rows are not per class.": "أسعار تغذية الأسبوع هي أقل سعر في متاجر أمريكا للأسبوع اللي في العنوان، مش عروض لحظية. الأسعار التقديرية هي لقطة 2025-Q3 اللي الكتالوج بييجي بيها. العلبة معروضة بسعرها التقديري: سطور العلب في التغذية مش لكل فئة.",
   "Every figure here comes from the weekly feed for the week in the header. A category with no priced parts means the feed matched nothing in it, not that the category is empty.": "كل رقم هنا من تغذية الأسبوع للأسبوع اللي في العنوان. فئة من غير قطع مسعّرة معناها إن التغذية مطابقتش حاجة فيها، مش إن الفئة فاضية."
 });
+
+window.I18N && window.I18N.add({
+  "Coverage": "التغطية", "Discounts": "الخصومات", "Release calendar": "تقويم الإصدار",
+  "What the price history can show": "تاريخ الأسعار بيقدر يعرض إيه",
+  "how many weeks the feed holds for each category": "التغذية شايلة كام أسبوع لكل فئة",
+  "With a multi-week series": "بسلسلة أكتر من أسبوع", "Weeks at most": "أقصى عدد أسابيع",
+  "What the sheet shows": "الورقة بتعرض إيه", "Line for every part": "خط لكل قطعة",
+  "Line where a series exists": "خط حيث فيه سلسلة", "This week and last week only": "الأسبوع ده والأسبوع اللي فات بس",
+  "A priced part is one the feed matched to the catalog. A part with a single week still shows this week's floor price, last week's close, the week change and the week low and high, so the numbers are there even where a line cannot be drawn yet.": "القطعة المسعّرة هي اللي التغذية طابقتها بالكتالوج. القطعة اللي عندها أسبوع واحد لسه بتعرض أقل سعر الأسبوع ده، وإغلاق الأسبوع اللي فات، وتغير الأسبوع، وأقل وأعلى سعر في الأسبوع، يعني الأرقام موجودة حتى لو مفيش خط يترسم.",
+  "Coverage grows on its own as the weekly feed adds weeks. Nothing here is filled in or interpolated to make a chart look complete.": "التغطية بتزيد لوحدها كل ما التغذية الأسبوعية تضيف أسابيع. مفيش حاجة هنا متكمّلة أو متوقعة علشان يبان الرسم كامل.",
+  "The feed holds one week for this part, so the panel shows this week, last week's close and the week low and high. There is no line to draw until a second week lands.": "التغذية عندها أسبوع واحد للقطعة دي، فاللوحة بتعرض الأسبوع ده وإغلاق الأسبوع اللي فات وأقل وأعلى سعر. مفيش خط يترسم لحد ما أسبوع تاني يوصل.",
+  "Weeks in the feed": "الأسابيع في التغذية", "the run this sheet covers": "الفترة اللي الورقة دي بتغطيها",
+  "Weeks": "أسابيع", "First week": "أول أسبوع", "Last week": "آخر أسبوع", "Week of": "أسبوع",
+  "Discounts this week": "خصومات الأسبوع ده", "this week's floor price against the feed's usual price for the part": "أقل سعر الأسبوع ده مقابل السعر المعتاد للقطعة في التغذية",
+  "Parts priced": "قطع مسعّرة", "Below usual price": "أقل من السعر المعتاد", "Deepest cut": "أكبر خصم", "Above usual price": "أعلى من السعر المعتاد",
+  "Biggest cuts": "أكبر التخفيضات", "the ten deepest discounts this week": "أعمق عشر خصومات الأسبوع ده",
+  "Above the usual price": "أعلى من السعر المعتاد", "parts trading above the feed's usual price this week": "قطع بتتداول فوق السعر المعتاد في التغذية الأسبوع ده",
+  "Every discounted part": "كل قطعة عليها خصم", "sorted by the size of the discount": "مرتبة بحجم الخصم",
+  "Now": "دلوقتي", "Usual price": "السعر المعتاد", "Below usual": "أقل من المعتاد", "Above usual": "أعلى من المعتاد",
+  "A discount here is the part's weekly floor price below the typical price the feed carries for it. It is not a sale price, a coupon or a claim that a store is running a promotion, and the feed publishes neither. Check the store before buying.": "الخصم هنا هو أقل سعر أسبوعي للقطعة أقل من السعر النموذجي اللي التغذية شايلاه. ده مش سعر عرض ولا كوبون ولا كلام إن متجر عامل بروموشن، والتغذية مش بتنشر أي حاجة من دي. راجع المتجر قبل الشراء.",
+  "Nothing in the catalog is below its usual price this week.": "مفيش حاجة في الكتالوج أقل من سعرها المعتاد الأسبوع ده.",
+  "Nothing in the catalog is above its usual price this week.": "مفيش حاجة في الكتالوج أعلى من سعرها المعتاد الأسبوع ده.",
+  "Nothing to list this week.": "مفيش حاجة تتعرض الأسبوع ده.",
+  "One week is noise on a single model, so a discount here is a reason to look, not a reason to buy.": "أسبوع واحد ضوضاء على موديل واحد، فالخصم هنا سبب تبص، مش سبب تشتري.",
+  "Hardware release calendar": "تقويم إصدار العتاد", "what the catalog records as launched in each year": "الكتالوج بيسجل إيه كإصدار في كل سنة",
+  "Year": "السنة", "Processors": "معالجات", "Graphics cards": "كروت شاشة", "Total": "الإجمالي",
+  "By year": "بالسنة", "the parts the catalog records for the year you pick": "القطع اللي الكتالوج بيسجلها للسنة اللي تختارها",
+  "Type": "النوع", "Brand": "الماركة", "Architecture": "المعمارية", "Socket or memory": "المقبس أو الذاكرة",
+  "Processor": "معالج", "Graphics card": "كرت شاشة",
+  "The catalog stores a launch year for processors and graphics cards and nothing finer, so this calendar works in years. It is not a release date, a launch price list or an announcement feed.": "الكتالوج بيخزن سنة الإصدار للمعالجات وكروت الشاشة ومفيش أدق من كده، فالتقويم ده بالسنين. ده مش تاريخ إصدار ولا قائمة أسعار إطلاق ولا تغذية إعلانات.",
+  "Architecture and socket come from the catalog entry. A year is the launch year the catalog records, which is not the same as the year a part became available in your region.": "المعمارية والمقبس من مدخل الكتالوج. السنة هي سنة الإصدار اللي الكتالوج بيسجلها، ودي مش بالضرورة سنة توفر القطعة في منطقتك.",
+  "Nothing recorded for this year.": "مفيش حاجة مسجلة للسنة دي."
+});

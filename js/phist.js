@@ -171,6 +171,7 @@
         ["Lowest store", sel.store || "-"]
       ]);
       chart(CH, sel.series, "Weekly floor price, US stores. Hover a point for its week.");
+      if (sel.weeks <= 1) CH.appendChild(ui.note("The feed holds one week for this part, so the panel shows this week, last week's close and the week low and high. There is no line to draw until a second week lands."));
 
       var row2 = el("div", "cmp-controls"); host.appendChild(row2);
       row2.appendChild(ui.field("Part", ui.select(rows.map(function (r) { return [r.id, r.name]; }), sel.id, function (v) { st.part = v; ui.set("ph.cat", st); draw(); })));
@@ -293,6 +294,83 @@
     A.appendChild(ui.note("Every figure here comes from the weekly feed for the week in the header. A category with no priced parts means the feed matched nothing in it, not that the category is empty."));
   }
 
+
+  // ---------- 4. coverage ----------
+  // Motherboard, SSD and PSU price history are only as good as the weeks the
+  // feed holds, so this tab states the coverage per category instead of
+  // implying a full series everywhere.
+  function coverageTab(box) {
+    var P = ui.panel("What the price history can show", "how many weeks the feed holds for each category");
+    box.appendChild(P);
+    var rows = CATS.map(function (c) {
+      var rs = rowsOf(c.key);
+      var multi = rs.filter(function (r) { return r.weeks > 1; }).length;
+      var weeks = rs.reduce(function (m, r) { return Math.max(m, r.weeks); }, 0);
+      return [c.label, rs.length, multi, weeks + " of " + PL.meta.weeksInHistory.length,
+        multi ? (multi === rs.length ? "Line for every part" : "Line where a series exists") : "This week and last week only"];
+    });
+    table(P, ["Category", "Priced parts", "With a multi-week series", "Weeks at most", "What the sheet shows"], rows);
+    P.appendChild(ui.note("A priced part is one the feed matched to the catalog. A part with a single week still shows this week's floor price, last week's close, the week change and the week low and high, so the numbers are there even where a line cannot be drawn yet."));
+    P.appendChild(ui.note("Coverage grows on its own as the weekly feed adds weeks. Nothing here is filled in or interpolated to make a chart look complete."));
+    var W = ui.panel("Weeks in the feed", "the run this sheet covers");
+    box.appendChild(W);
+    stats(W, [
+      ["Weeks", PL.meta.weeksInHistory.length],
+      ["First week", PL.meta.weeksInHistory[0] || "-"],
+      ["Last week", PL.meta.weeksInHistory[PL.meta.weeksInHistory.length - 1] || "-"],
+      ["Week of", PL.meta.week]
+    ]);
+    W.appendChild(ui.note("Source: " + PL.meta.source + ". Attribution: " + PL.meta.attribution + " (" + PL.meta.license + ")."));
+  }
+
+  // ---------- 5. discounts and deals ----------
+  // A discount here is this week's floor price below the feed's own typical
+  // price for the part. It is a weekly snapshot, not an offer, and the feed
+  // publishes no sale price or coupon.
+  function dealsTab(box) {
+    var all = [];
+    CATS.forEach(function (c) {
+      rowsOf(c.key).forEach(function (r) {
+        var typ = ((PL[c.key] || {})[r.id] || {}).typical_price_end;
+        if (typ == null || !r.now) return;
+        r.typ = typ; r.cat = c.label; r.catKey = c.key;
+        r.off = (typ - r.now) / typ * 100;
+        all.push(r);
+      });
+    });
+    var cut = all.filter(function (r) { return r.off >= 1; }).sort(function (a, b) { return b.off - a.off; });
+
+    var P = ui.panel("Discounts this week", "this week's floor price against the feed's usual price for the part");
+    box.appendChild(P);
+    stats(P, [
+      ["Parts priced", all.length],
+      ["Below usual price", cut.length],
+      ["Deepest cut", cut.length ? pct(cut[0].off) : "-"],
+      ["Above usual price", all.filter(function (r) { return r.off < 0; }).length]
+    ]);
+    P.appendChild(ui.note("A discount here is the part's weekly floor price below the typical price the feed carries for it. It is not a sale price, a coupon or a claim that a store is running a promotion, and the feed publishes neither. Check the store before buying."));
+
+    var D = ui.panel("Biggest cuts", "the ten deepest discounts this week");
+    box.appendChild(D);
+    if (!cut.length) D.appendChild(ui.note("Nothing in the catalog is below its usual price this week."));
+    else table(D, ["Part", "Category", "Now", "Usual price", "Below usual", "Cheapest at"],
+      cut.slice(0, 10).map(function (r) { return [r.name, r.cat, ui.usd(r.now), ui.usd(r.typ), pct(r.off), r.store || "-"]; }));
+
+    var A = ui.panel("Above the usual price", "parts trading above the feed's usual price this week");
+    box.appendChild(A);
+    var up = all.filter(function (r) { return r.off <= -1; }).sort(function (a, b) { return a.off - b.off; });
+    if (!up.length) A.appendChild(ui.note("Nothing in the catalog is above its usual price this week."));
+    else table(A, ["Part", "Category", "Now", "Usual price", "Above usual", "Cheapest at"],
+      up.slice(0, 10).map(function (r) { return [r.name, r.cat, ui.usd(r.now), ui.usd(r.typ), pct(-r.off), r.store || "-"]; }));
+
+    var T = ui.panel("Every discounted part", "sorted by the size of the discount");
+    box.appendChild(T);
+    if (!cut.length) T.appendChild(ui.note("Nothing to list this week."));
+    else table(T, ["Part", "Category", "Now", "Usual price", "Below usual", "Cheapest at"],
+      cut.map(function (r) { return [r.name, r.cat, ui.usd(r.now), ui.usd(r.typ), pct(r.off), r.store || "-"]; }));
+    T.appendChild(ui.note("One week is noise on a single model, so a discount here is a reason to look, not a reason to buy."));
+  }
+
   BCP.addHub({
     key: "phist", label: "Price history", before: "dash",
     title: "Price history.",
@@ -300,7 +378,9 @@
     subs: [
       { id: "part", label: "By part", render: historyTab },
       { id: "movers", label: "Movers", render: moversTab },
-      { id: "build", label: "Build total", render: buildTab }
+      { id: "build", label: "Build total", render: buildTab },
+      { id: "coverage", label: "Coverage", render: coverageTab },
+      { id: "deals", label: "Discounts", render: dealsTab }
     ]
   });
 })();

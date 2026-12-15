@@ -291,6 +291,41 @@
     draw();
   }
 
+
+  // ---------- release timeline ----------
+  // Years only: the catalog records launchYear for processors and graphics
+  // cards and nothing finer, so no dates or quarters are shown.
+  function timelineTab(box) {
+    var years = {};
+    BCP.cpus.items.forEach(function (c) { if (c.launchYear == null) return; years[c.launchYear] = years[c.launchYear] || { cpu: [], gpu: [] }; years[c.launchYear].cpu.push(c); });
+    BCP.gpus.items.forEach(function (g) { if (g.launchYear == null) return; years[g.launchYear] = years[g.launchYear] || { cpu: [], gpu: [] }; years[g.launchYear].gpu.push(g); });
+    var keys = Object.keys(years).map(Number).sort(function (a, b) { return b - a; });
+
+    var P = ui.panel("Hardware release calendar", "what the catalog records as launched in each year");
+    box.appendChild(P);
+    var rows = keys.map(function (y) { return [y, years[y].cpu.length, years[y].gpu.length, years[y].cpu.length + years[y].gpu.length]; });
+    table(P, ["Year", "Processors", "Graphics cards", "Total"], rows);
+    P.appendChild(ui.note("The catalog stores a launch year for processors and graphics cards and nothing finer, so this calendar works in years. It is not a release date, a launch price list or an announcement feed."));
+
+    var Y = ui.panel("By year", "the parts the catalog records for the year you pick");
+    box.appendChild(Y);
+    var st = ui.get("hw.year", { y: keys[0] });
+    if (keys.indexOf(st.y) < 0) st.y = keys[0];
+    var host = el("div"); Y.appendChild(host);
+    Y.appendChild(ui.field("Year", ui.select(keys.map(function (y) { return [y, String(y)]; }), st.y, function (v) { st.y = Number(v); ui.set("hw.year", st); draw(); })));
+    function draw() {
+      host.innerHTML = "";
+      var row = years[st.y] || { cpu: [], gpu: [] };
+      if (!row.cpu.length && !row.gpu.length) { host.appendChild(ui.note("Nothing recorded for this year.")); return; }
+      var list = [];
+      row.cpu.forEach(function (c) { list.push([c.name, "Processor", c.brand, c.arch || "-", c.socket]); });
+      row.gpu.forEach(function (g) { list.push([g.name, "Graphics card", g.brand, g.arch || "-", g.vramGB ? g.vramGB + " GB" : "-"]); });
+      table(host, ["Part", "Type", "Brand", "Architecture", "Socket or memory"], list);
+      host.appendChild(ui.note("Architecture and socket come from the catalog entry. A year is the launch year the catalog records, which is not the same as the year a part became available in your region."));
+    }
+    draw();
+  }
+
   BCP.addHub({
     key: "hwdb", label: "Hardware DB", before: "dash",
     title: "Hardware database.",
@@ -299,7 +334,8 @@
       { id: "boards", label: "Motherboards", render: boardsTab },
       { id: "memory", label: "Memory fit", render: memoryTab },
       { id: "pcie", label: "PCIe slots", render: pcieTab },
-      { id: "cases", label: "Cases", render: casesTab }
+      { id: "cases", label: "Cases", render: casesTab },
+      { id: "timeline", label: "Release calendar", render: timelineTab }
     ]
   });
 
