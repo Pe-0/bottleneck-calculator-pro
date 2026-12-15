@@ -1350,3 +1350,13 @@ window.I18N && window.I18N.add({
   "These are blank in the catalog for the selected parts, so any figure that depends on them is estimated rather than listed.": "الحقول دي فاضية في القائمة للقطع المختارة، فأي رقم يعتمد عليها بيكون تقدير مش بيانات مسجلة.",
   "Every normalized field is listed for the current processor and graphics card.": "كل الحقول الموحّدة مسجلة للمعالج وكرت الشاشة الحاليين."
 });
+
+/* Normalized specs, field names */
+window.I18N && window.I18N.add({
+  "Base clock": "التردد الأساسي",
+  "Threads": "الخيوط",
+  "CPU board power": "استهلاك المعالج",
+  "GPU board power": "استهلاك كرت الشاشة",
+  "Card length": "طول الكرت",
+  "In the catalog": "في القائمة"
+});

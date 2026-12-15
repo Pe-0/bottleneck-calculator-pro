@@ -166,15 +166,13 @@
     var P = ui.panel("Normalized specification fields", "one unit per field, and how much of the catalog carries it");
     box.appendChild(P);
     var t = el("table", "cmp-table lab-table"), h = el("tr");
-    ["Field", "Unit", "Parts with it", "Coverage"].forEach(function (x) { h.appendChild(el("th", null, x)); });
+    ["Field", "In the catalog"].forEach(function (x) { h.appendChild(el("th", null, x)); });
     t.appendChild(h);
     FIELDS.forEach(function (f) {
       var have = f[3].filter(function (x) { return x[f[2]] != null; }).length, tot = f[3].length;
       var tr = el("tr");
-      tr.appendChild(el("th", null, f[0]));
-      tr.appendChild(el("td", null, f[1]));
-      var c1 = el("td"); c1.appendChild(el("span", "ltr", have + " / " + tot)); tr.appendChild(c1);
-      var c2 = el("td"); c2.appendChild(el("span", "ltr", Math.round(have / tot * 100) + "%")); tr.appendChild(c2);
+      var th = el("th"); th.appendChild(el("span", null, f[0])); th.appendChild(el("span", "muted", " \u00b7 " + f[1])); tr.appendChild(th);
+      var c1 = el("td"); c1.appendChild(el("span", "ltr", have + " / " + tot + " \u00b7 " + Math.round(have / tot * 100) + "%")); tr.appendChild(c1);
       t.appendChild(tr);
     });
     var wrap = el("div", "lab-scroll"); wrap.appendChild(t); P.appendChild(wrap);
