@@ -19,7 +19,11 @@
     t.appendChild(h);
     rows.forEach(function (r, ri) {
       var tr = el("tr");
-      r.forEach(function (c, i) { tr.appendChild(el(i ? "td" : "th", i ? null : "ltr", String(c))); });
+      r.forEach(function (c, i) {
+        var cell = el(i ? "td" : "th", i ? null : "ltr");
+        if (c && c.nodeType === 1) cell.appendChild(c); else cell.textContent = String(c);
+        tr.appendChild(cell);
+      });
       if (onRow) { tr.className = "card-row"; tr.addEventListener("click", function () { onRow(ri); }); }
       t.appendChild(tr);
     });
@@ -428,7 +432,9 @@
       var line = [w[1]];
       RES.forEach(function (r) {
         var b = cellFor(w[0], r[0]).bn;
-        line.push(b.pct + "% \u00b7 " + (b.limiter === "cpu" ? "CPU" : b.limiter === "gpu" ? "GPU" : "Balanced"));
+        // One isolated left-to-right run per cell, so Arabic keeps the number
+        // and the limiter in order instead of reordering them.
+        line.push(el("span", "ltr", b.pct + "% \u00b7 " + (b.limiter === "cpu" ? "CPU" : b.limiter === "gpu" ? "GPU" : "Balanced")));
       });
       return line;
     }));
