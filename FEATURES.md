@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 666 live · 🚧 41 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 670 live · 🚧 37 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -300,7 +300,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ✅ Memory Kit Configuration
 - ✅ Single Channel
 - ✅ Dual Channel
-- 🚧 Quad Channel
+- ✅ Quad Channel
 - ✅ XMP Profiles
 - ✅ EXPO Profiles
 - ✅ RAM Compatibility Database
@@ -330,7 +330,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ✅ 80 PLUS Certification
 - ✅ ATX Version
 - ✅ Modular Type
-- 🚧 Connector Database
+- ✅ Connector Database
 - ✅ PCIe Power Connectors
 - ✅ EPS Connectors
 - ⏳ PSU Dimensions
@@ -670,7 +670,7 @@ _Accounts and cloud saves are live (Supabase); social features themselves not st
 - ✅ Build Optimization Simulator
 - ✅ Power Load Simulator
 - ⏳ Cooling Simulator
-- 🚧 RAM Capacity Simulator
+- ✅ RAM Capacity Simulator
 - ⏳ Storage Performance Simulator
 - ⏳ Multi-GPU Analysis
 - ⏳ PCIe Bandwidth Analysis
@@ -778,7 +778,7 @@ _Shareable build links are live; print/PDF/CSV/QR export is stage S15._
 - ✅ Storage Database
 - ✅ PSU Database
 - ✅ Cooling Database
-- 🚧 Case Database
+- ✅ Case Database
 - ✅ Monitor Database
 - ⏳ Peripheral Database
 - ✅ Game Database

@@ -300,6 +300,177 @@
   }
 
 
+
+  // ---------- table that becomes cards on a phone ----------
+  // Four or more columns do not fit 390 px, so narrow screens get one card per
+  // row with the column name in front of each value. Same rows either way.
+  function tableOrCards(host, head, rows) {
+    var wide = el("div", "dist-wide"), w = el("div", "lab-scroll"), t = el("table", "cmp-table lab-table"), h = el("tr");
+    head.forEach(function (x) { h.appendChild(el("th", null, x)); });
+    t.appendChild(h);
+    rows.forEach(function (r) {
+      var tr = el("tr");
+      r.forEach(function (c, i) {
+        var td = el(i ? "td" : "th"), sp = el("span", "ltr", String(c));
+        td.appendChild(sp); tr.appendChild(td);
+      });
+      t.appendChild(tr);
+    });
+    w.appendChild(t); wide.appendChild(w); host.appendChild(wide);
+    var narrow = el("div", "dist-narrow");
+    rows.forEach(function (r) {
+      var card = el("div", "warn info");
+      card.appendChild(el("p", null, String(r[0])));
+      for (var i = 1; i < r.length; i++) {
+        var line = el("p", "muted");
+        line.appendChild(document.createTextNode(head[i] + " "));
+        line.appendChild(el("span", "ltr", String(r[i])));
+        card.appendChild(line);
+      }
+      narrow.appendChild(card);
+    });
+    host.appendChild(narrow);
+  }
+  function needCalc(box, msg, hint) {
+    ui.empty(box, msg, hint, "Open the calculator", function () {
+      document.querySelector('.tab-btn[data-view="calc"]').click();
+    });
+  }
+
+  // ---------- memory channels and capacity ----------
+  // Channel count and capacity come from the board entry (slots, maximum) and
+  // the kit entry (modules, capacity). Every board in the catalog is a
+  // dual-channel consumer platform, so a quad-channel build cannot be shown
+  // here and the sheet says so instead of pretending.
+  function memPlanTab(box) {
+    var sel = cur(), mb = sel.mobo, k = sel.ram;
+    var P = ui.panel("Memory channels", "how the selected board and kit use the memory channels");
+    box.appendChild(P);
+    if (!mb) {
+      needCalc(P, "Pick a motherboard in the calculator first.", "Channels and capacity need the board entry.");
+    } else {
+      var CH = 2, mods = k ? k.modules : 0;
+      var inUse = mods === 0 ? ["0 / 2", "None yet"] : mods === 1 ? ["1 / 2", "Single channel"] : ["2 / 2", "Dual channel"];
+      var typeOk = k ? (k.type === mb.ramType ? "Matches the board" : "Does not match the board") : "No kit picked";
+      tableOrCards(P, ["What", "Value", "Verdict"], [
+        ["Platform channels", CH, "Dual channel"],
+        ["Board slots", mb.ramSlots, ""],
+        ["Kit modules", mods, ""],
+        ["Channels in use", inUse[0], inUse[1]],
+        ["Memory type", k ? k.type : "-", typeOk],
+        ["Rated speed", k ? k.speedMTs + " MT/s" : "-", ""],
+        ["Slots free after the kit", Math.max(0, mb.ramSlots - mods), ""]
+      ]);
+      P.appendChild(ui.note("A dual-channel board needs at least two modules to use both channels; one module runs single channel and roughly halves memory bandwidth. Check the board manual for which slots to populate."));
+
+      var Q = ui.panel("Quad channel", "what a four-channel build would need");
+      box.appendChild(Q);
+      var q = el("div", "chk-list"), qd = el("div", "warn info");
+      qd.appendChild(el("p", null, "Quad channel needs a workstation platform with four memory channels: Threadripper, EPYC or Xeon W. No board in this catalog is one, so a quad-channel build cannot be configured here."));
+      q.appendChild(qd); Q.appendChild(q);
+      Q.appendChild(ui.note("Every board in the catalog is a dual-channel consumer part. The channel count above is the platform's, not a per-board measurement."));
+
+      var C = ui.panel("Capacity", "how much memory this board can hold with the selected kit");
+      box.appendChild(C);
+      if (!k) {
+        needCalc(C, "Pick a memory kit in the calculator.", "Capacity depends on the kit's module count and size.");
+      } else {
+        var kits = Math.floor(mb.ramSlots / k.modules), room = Math.floor(mb.maxRamGB / k.capacityGB);
+        var total = Math.min(kits * k.capacityGB, mb.maxRamGB);
+        tableOrCards(C, ["What", "Value"], [
+          ["Board maximum", mb.maxRamGB + " GB"],
+          ["Kit capacity", k.capacityGB + " GB"],
+          ["Modules per kit", k.modules],
+          ["Kits that fit the slots", kits],
+          ["Kits the board maximum allows", room],
+          ["Capacity with the slots full", total + " GB"]
+        ]);
+        var type = k.type, fits = BCP.memoryKits.items.filter(function (x) { return x.type === type && x.modules <= mb.ramSlots && x.capacityGB <= mb.maxRamGB; });
+        fits.sort(function (a, b) { return b.capacityGB - a.capacityGB; });
+        var T = ui.panel("Kits this board can take", "every catalog kit of the same type that fits the slots and the maximum");
+        box.appendChild(T);
+        tableOrCards(T, ["Kit", "Capacity", "Kits that fit", "Capacity with the slots full"], fits.slice(0, 12).map(function (x) {
+          var n = Math.floor(mb.ramSlots / x.modules), cap = Math.min(n * x.capacityGB, mb.maxRamGB);
+          return [x.name, x.capacityGB + " GB", n, cap + " GB"];
+        }));
+        if (!fits.length) T.appendChild(ui.note("No catalog kit of this type fits this board."));
+        C.appendChild(ui.note("Capacity is arithmetic on the board maximum and the kit size. Whether a specific kit runs at its rated speed on this board is a question for the board's memory support list."));
+      }
+    }
+  }
+
+  // ---------- connectors ----------
+  // Connector counts follow from the platform and the part's power class, the
+  // same rules the power connector row on the spec sheets uses. The catalog
+  // records no per-board SATA port count and no fan header count, so those
+  // rows say not recorded.
+  function cpuEpsN(c) { return !c ? 1 : c.tdpW > 200 ? 2 : 1; }
+  function connTab(box) {
+    var sel = cur(), mb = sel.mobo, cpu = sel.cpu, g = sel.gpu, st = sel.storage, p = sel.psu;
+    var P = ui.panel("Connectors this build needs", "from the selected parts, and what the power supply provides");
+    box.appendChild(P);
+    if (!cpu && !g && !mb) {
+      needCalc(P, "Pick parts in the calculator first.", "The connector check reads the parts you selected.");
+    } else {
+      var rows = [];
+      rows.push(["Motherboard power", "24-pin ATX", p ? "24-pin ATX on every ATX unit" : "no PSU picked", "Standard"]);
+      var epsNeed = cpuEpsN(cpu), epsTxt = epsNeed === 2 ? "2 x 8-pin (4+4)" : "1 x 8-pin (4+4)";
+      rows.push(["CPU power", cpu ? epsTxt : "no CPU picked", p ? eps(p) : "no PSU picked", cpu && p ? (epsNeed === 1 ? "One EPS cable is enough" : "Needs two EPS cables") : "Not recorded"]);
+      if (g) rows.push(["Graphics card power", gpuPowerPlug(g), p ? pcieN(p) : "no PSU picked", /16-pin/.test(gpuPowerPlug(g)) ? (p && p.atx31 ? "Native 16-pin cable" : "Needs the adapter that ships with the card") : "8-pin cables from the PSU"]);
+      if (mb) rows.push(["M.2 slots", st ? st.interface : "no drive picked", mb.m2Slots + " slot(s) on the board", st && /NVMe/.test(st.interface) && mb.m2Slots < 1 ? "No M.2 slot on this board" : st && /NVMe/.test(st.interface) ? "Fits an M.2 slot" : "M.2 not needed"]);
+      if (st) rows.push(["SATA data and power", /SATA/.test(st.interface) ? "1 SATA data cable, 1 SATA power" : "not needed", "SATA ports are not recorded per board", "Not recorded"]);
+      rows.push(["Case fan headers", "not recorded", "fan header count is not in the catalog", "Not recorded"]);
+      tableOrCards(P, ["Connector", "This build", "Provided by", "Verdict"], rows);
+      P.appendChild(ui.note("Power connector counts follow from the part's power class by the same rules as the spec sheets, so they are derived, not read off the box. Confirm the exact model on the vendor page. SATA port and fan header counts are not in the catalog, so those rows say not recorded rather than guessing."));
+    }
+
+    var D = ui.panel("Power supply connector database", "every power supply in the catalog, with the cables it comes with");
+    box.appendChild(D);
+    tableOrCards(D, ["Power supply", "Watts", "CPU power", "GPU cables", "ATX 3.1"], BCP.psus.items.map(function (x) {
+      return [x.name, x.wattageW, eps(x), pcieN(x), x.atx31 ? "Yes" : "No"];
+    }));
+    D.appendChild(ui.note("Cable counts are derived from the wattage class, not read from the vendor's connector list. Check the box or the vendor page for the exact cable set."));
+
+    var G2 = ui.panel("Graphics card power connectors", "how many catalog cards use each connector");
+    box.appendChild(G2);
+    var groups = {};
+    BCP.gpus.items.forEach(function (x) {
+      var key = gpuPowerPlug(x);
+      groups[key] = groups[key] || { n: 0, ex: [] };
+      groups[key].n++;
+      if (groups[key].ex.length < 3) groups[key].ex.push(x.name);
+    });
+    var keys = Object.keys(groups).sort(function (a, b) { return groups[b].n - groups[a].n; });
+    tableOrCards(G2, ["Connector", "Cards", "Examples"], keys.map(function (key) {
+      return [key, groups[key].n, groups[key].ex.join(", ")];
+    }));
+    G2.appendChild(ui.note("The connector follows from the card's board power and architecture by rule: 75 W or less runs from the slot, then one to three 8-pin cables, with recent high-power NVIDIA cards on 16-pin. Derived, medium confidence."));
+  }
+
+  // ---------- case database ----------
+  function caseTab(box) {
+    var P = ui.panel("Case database", "every case the catalog records, with the limits it stores");
+    box.appendChild(P);
+    var PL = BCP.pricesLive || {}, feed = PL.pcase || {};
+    tableOrCards(P, ["Case", "Accepts", "Max GPU", "Max cooler", "Max radiator", "Price (USD)"], BCP.cases.items.map(function (c) {
+      var live = feed[c.id] ? Math.round(feed[c.id].week_close) : null;
+      return [c.name, (c.fits || []).join(", "),
+        c.maxGpuLengthMM ? c.maxGpuLengthMM + " mm" : "not recorded",
+        c.maxCoolerHeightMM ? c.maxCoolerHeightMM + " mm" : "not recorded",
+        c.maxRadiatorMM ? c.maxRadiatorMM + " mm" : "not recorded",
+        (live != null ? "$" + live + " weekly feed" : "$" + c.priceUSD + " curated")];
+    }));
+    P.appendChild(ui.note("The catalog stores case classes with their vendor limits, not every model on the market. Prices are the curated 2025-Q3 snapshot, or the weekly US retail feed for the week in the header where the case was matched. Case dimensions, front panel ports, fan mounts and drive bays are not recorded, so they are not shown."));
+    var S = ui.panel("Not in the catalog", "fields a case sheet usually lists that these entries do not record");
+    box.appendChild(S);
+    var list = el("div", "chk-list");
+    ["External dimensions", "Front panel ports", "Fan mount count and sizes", "Drive bays", "Airflow rating"].forEach(function (x) {
+      var d = el("div", "warn info"); d.appendChild(el("p", null, x)); list.appendChild(d);
+    });
+    S.appendChild(list);
+    S.appendChild(ui.note("These are left out on purpose. Adding a number the catalog does not hold would make the sheet look complete and be wrong."));
+  }
+
   BCP.addHub({
     key: "specs", label: "Spec sheets", before: "dash", title: "Spec sheets.",
     intro: "Derived specs for CPUs, GPUs, memory and power supplies: integrated graphics, PCIe, video memory type, upscaling, ray tracing, power connectors and memory profiles.",
@@ -309,7 +480,10 @@
       { id: "mem", label: "Memory", render: function (b) { sheet(b, "Memory", "speed, profiles and platform fit", BCP.memoryKits.items, MEM_COLS, cur().ram && cur().ram.id); } },
       { id: "psu", label: "Power supplies", render: function (b) { sheet(b, "Power supply", "ATX version and connectors", BCP.psus.items, PSU_COLS, cur().psu && cur().psu.id); } },
       { id: "norm", label: "Normalized", render: normTab },
-      { id: "fit", label: "Case fit", render: fitTab }
+      { id: "memplan", label: "Memory planning", render: memPlanTab },
+      { id: "conn", label: "Connectors", render: connTab },
+      { id: "fit", label: "Case fit", render: fitTab },
+      { id: "cases", label: "Case database", render: caseTab }
     ]
   });
   BCP.specs = { cpuIgpu: cpuIgpu, cpuPcie: cpuPcie, vramType: vramType, gpuPcie: gpuPcie, upscale: upscale, rt: rt };
