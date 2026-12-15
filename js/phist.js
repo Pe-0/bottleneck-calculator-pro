@@ -226,13 +226,79 @@
     P.appendChild(ui.note("Data: " + PL.meta.source + ". Attribution: " + PL.meta.attribution + " (" + PL.meta.license + ")."));
   }
 
+
+  // ---------- 3. build total ----------
+  // Adds up what the current build costs in each price layer and shows the
+  // catalog-wide spread per category. A total that mixes the weekly feed with
+  // curated estimates is labelled mixed rather than presented as one price.
+  function buildTab(box) {
+    var sel = BCP.getSelection();
+    var PARTS = [
+      ["cpu", "CPU", BCP.cpus.items, sel.cpu],
+      ["gpu", "GPU", BCP.gpus.items, sel.gpu],
+      ["mobo", "Motherboard", BCP.motherboards.items, sel.mobo],
+      ["ram", "Memory", BCP.memoryKits.items, sel.ram],
+      ["ssd", "Storage", BCP.storage.items, sel.storage],
+      ["psu", "Power supply", BCP.psus.items, sel.psu],
+      ["pcase", "Case", BCP.cases.items, sel.case_]
+    ];
+    function curated(key, it) {
+      if (key === "cpu" || key === "gpu") return (BCP.prices[key] && BCP.prices[key][it.id]) || null;
+      return it.priceUSD != null ? it.priceUSD : null;
+    }
+    var rows = [], feedSum = 0, curSum = 0, feedN = 0, curN = 0;
+    PARTS.forEach(function (p) {
+      var it = p[3]; if (!it) return;
+      var f = (PL[p[0]] || {})[it.id] || null, c = curated(p[0], it);
+      if (f) { feedSum += f.week_close; feedN++; }
+      if (c != null) { curSum += c; curN++; }
+      rows.push([p[1], it.name, f ? ui.usd(f.week_close) : "-", c != null ? ui.usd(c) : "-", f ? pct(f.change_vs_prev_week_pct) : "-", f && f.lowest_store_end ? f.lowest_store_end : "-"]);
+    });
+    var P = ui.panel("Build total", "what the current build costs in each price layer");
+    box.appendChild(P);
+    if (!rows.length) {
+      ui.empty(P, "Pick parts in the calculator first.", "The build total adds up the parts you selected.", "Open the calculator", function () {
+        document.querySelector('.tab-btn[data-view="calc"]').click();
+      });
+    } else {
+      stats(P, [
+        ["Weekly feed total", feedN ? ui.usd(Math.round(feedSum)) : "-"],
+        ["Curated total", curN ? ui.usd(Math.round(curSum)) : "-"],
+        ["Parts in the feed", feedN + " of " + rows.length],
+        ["Parts with a curated price", curN + " of " + rows.length]
+      ]);
+      table(P, ["Part", "This build", "Weekly feed", "Curated estimate", "Week change", "Cheapest at"], rows);
+      P.appendChild(ui.note(feedN === rows.length
+        ? "Every part in this build has a weekly feed price, so the feed total is the whole build."
+        : "The feed total covers only the parts the feed matched, so it is not the whole build. The curated total covers the parts that carry a curated price. Do not read one as the other."));
+      P.appendChild(ui.note("Weekly feed prices are the floor price in US stores for the week in the header, not live quotes. Curated prices are the 2025-Q3 snapshot the catalog ships with."));
+    }
+
+    var A = ui.panel("Catalog price spread", "cheapest, middle and dearest priced part in each category this week");
+    box.appendChild(A);
+    function median(list) {
+      var a = list.slice().sort(function (x, y) { return x - y; }), n = a.length;
+      if (!n) return null;
+      return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+    }
+    var agg = [];
+    CATS.forEach(function (c) {
+      var priced = rowsOf(c.key).map(function (r) { return r.now; }).filter(function (v) { return v != null; });
+      if (!priced.length) { agg.push([c.label, 0, "-", "-", "-"]); return; }
+      agg.push([c.label, priced.length, ui.usd(Math.min.apply(null, priced)), ui.usd(Math.round(median(priced))), ui.usd(Math.max.apply(null, priced))]);
+    });
+    table(A, ["Category", "Priced parts", "Cheapest", "Middle", "Dearest"], agg);
+    A.appendChild(ui.note("Every figure here comes from the weekly feed for the week in the header. A category with no priced parts means the feed matched nothing in it, not that the category is empty."));
+  }
+
   BCP.addHub({
     key: "phist", label: "Price history", before: "dash",
     title: "Price history.",
     intro: "How each part's weekly US retail price moved: this week, the weeks before it, the low and high of the run, and which store is cheapest right now.",
     subs: [
       { id: "part", label: "By part", render: historyTab },
-      { id: "movers", label: "Movers", render: moversTab }
+      { id: "movers", label: "Movers", render: moversTab },
+      { id: "build", label: "Build total", render: buildTab }
     ]
   });
 })();

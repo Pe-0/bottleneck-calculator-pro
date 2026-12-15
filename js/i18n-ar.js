@@ -1471,3 +1471,18 @@ window.I18N && window.I18N.add({
   "The connector check reads the parts you selected.": "فحص الفيشات بيقرأ القطع اللي اخترتها.",
   "Open the calculator": "افتح الحاسبة"
 });
+
+window.I18N && window.I18N.add({
+  "Build total": "إجمالي التجميعة", "what the current build costs in each price layer": "التجميعة الحالية بتتكلف كام في كل طبقة أسعار",
+  "Weekly feed total": "إجمالي تغذية الأسبوع", "Curated total": "الإجمالي التقديري",
+  "Parts in the feed": "قطع في التغذية", "Parts with a curated price": "قطع بسعر تقديري",
+  "Part": "القطعة", "This build": "التجميعة دي", "Weekly feed": "تغذية الأسبوع",
+  "Curated estimate": "تقدير الكتالوج", "Week change": "تغير الأسبوع", "Cheapest at": "أرخص عند",
+  "Catalog price spread": "تفاوت الأسعار في الكتالوج",
+  "cheapest, middle and dearest priced part in each category this week": "أرخص وأوسط وأغلى قطعة مسعّرة في كل فئة الأسبوع ده",
+  "Category": "الفئة", "Priced parts": "قطع مسعّرة", "Cheapest": "الأرخص", "Middle": "الأوسط", "Dearest": "الأغلى",
+  "Every part in this build has a weekly feed price, so the feed total is the whole build.": "كل قطعة في التجميعة دي ليها سعر في تغذية الأسبوع، فإجمالي التغذية هو التجميعة كلها.",
+  "The feed total covers only the parts the feed matched, so it is not the whole build. The curated total covers the parts that carry a curated price. Do not read one as the other.": "إجمالي التغذية بيغطي بس القطع اللي التغذية طابقتها، فهو مش التجميعة كلها. الإجمالي التقديري بيغطي القطع اللي ليها سعر تقديري. متقراش واحد على إنه التاني.",
+  "Weekly feed prices are the floor price in US stores for the week in the header, not live quotes. Curated prices are the 2025-Q3 snapshot the catalog ships with.": "أسعار تغذية الأسبوع هي أقل سعر في متاجر أمريكا للأسبوع اللي في العنوان، مش عروض لحظية. الأسعار التقديرية هي لقطة 2025-Q3 اللي الكتالوج بييجي بيها.",
+  "Every figure here comes from the weekly feed for the week in the header. A category with no priced parts means the feed matched nothing in it, not that the category is empty.": "كل رقم هنا من تغذية الأسبوع للأسبوع اللي في العنوان. فئة من غير قطع مسعّرة معناها إن التغذية مطابقتش حاجة فيها، مش إن الفئة فاضية."
+});
