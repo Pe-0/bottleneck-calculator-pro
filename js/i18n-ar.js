@@ -1519,3 +1519,19 @@ window.I18N && window.I18N.add({
   "Architecture and socket come from the catalog entry. A year is the launch year the catalog records, which is not the same as the year a part became available in your region.": "المعمارية والمقبس من مدخل الكتالوج. السنة هي سنة الإصدار اللي الكتالوج بيسجلها، ودي مش بالضرورة سنة توفر القطعة في منطقتك.",
   "Nothing recorded for this year.": "مفيش حاجة مسجلة للسنة دي."
 });
+
+window.I18N && window.I18N.add({
+  "the current floor price against the part's own peak in the tracked weeks": "أقل سعر حالي مقابل أعلى سعر للقطعة نفسها في الأسابيع المتابعة",
+  "Parts with a price series": "قطع عندها سلسلة أسعار", "Off their peak": "تحت أعلى سعر ليها",
+  "Deepest fall": "أكبر هبوط", "At their peak": "عند أعلى سعر ليها",
+  "A part is off its peak when this week's floor price is below the highest weekly close it has had in the weeks the feed covers. Same series on both sides, so the comparison is like for like. It is not a sale price or a promotion: the feed publishes neither, so check the store before buying.": "القطعة تحت أعلى سعر ليها لما أقل سعر الأسبوع ده يبقى أقل من أعلى إغلاق أسبوعي وصلت له في الأسابيع اللي التغذية بتغطيها. نفس السلسلة على الجانبين، فالمقارنة عادلة. ده مش سعر عرض ولا بروموشن: التغذية مش بتنشر أي حاجة من دي، فراجع المتجر قبل الشراء.",
+  "Furthest below their peak": "الأبعد تحت أعلى سعر ليها", "the ten biggest falls from a part's own high": "أكبر عشر هبوطات من أعلى سعر للقطعة نفسها",
+  "Peak": "أعلى سعر", "Below peak": "تحت أعلى سعر",
+  "Nothing in the catalog is below its own peak this week.": "مفيش حاجة في الكتالوج تحت أعلى سعر ليها الأسبوع ده.",
+  "Against the launch price": "مقابل سعر الإطلاق", "parts the feed carries a launch price for": "القطع اللي التغذية شايلة لها سعر إطلاق",
+  "Launch price": "سعر الإطلاق", "Change": "التغير",
+  "The feed carries no launch price for the parts in the catalog.": "التغذية مش شايلة سعر إطلاق للقطع اللي في الكتالوج.",
+  "Below the launch price means cheaper now than the price the feed records at launch; above it means dearer. Memory and storage have no launch price in the feed, so they are not listed here.": "تحت سعر الإطلاق معناها أرخص دلوقتي من السعر اللي التغذية سجلته وقت الإطلاق؛ وفوقه معناها أغلى. الذاكرة والتخزين مفيش لهم سعر إطلاق في التغذية، فمش معروضين هنا.",
+  "What this sheet does not call a discount": "اللي الورقة دي مش بتعتبره خصم", "why the floor price is not compared with a typical price": "ليه أقل سعر مش بيتقارن بسعر نموذجي",
+  "The feed also carries a typical price for each part. It is not used here as a discount baseline, because the weekly figure is a floor price from the cheapest store and a floor sits below a typical almost every week, which would make the whole catalog look discounted while nothing had moved.": "التغذية شايلة كمان سعر نموذجي لكل قطعة. مش مستخدم هنا كأساس للخصم، لأن الرقم الأسبوعي هو أقل سعر من أرخص متجر، وأقل سعر بيبقى تحت السعر النموذجي كل أسبوع تقريبًا، وده هيخلي الكتالوج كله يبان مخفّض من غير ما حاجة تتحرك."
+});

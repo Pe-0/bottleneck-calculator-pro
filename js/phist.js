@@ -324,51 +324,65 @@
   }
 
   // ---------- 5. discounts and deals ----------
-  // A discount here is this week's floor price below the feed's own typical
-  // price for the part. It is a weekly snapshot, not an offer, and the feed
-  // publishes no sale price or coupon.
+  // A discount has to compare like with like. This sheet measures the current
+  // floor price against the part's own peak close in the tracked weeks, and
+  // against the launch price where the feed carries one. It deliberately does
+  // not compare the floor price with the feed's typical price: a floor is
+  // always below a typical, so that comparison would make every part look
+  // discounted when nothing had changed.
   function dealsTab(box) {
-    var all = [];
+    var peak = [], launch = [];
     CATS.forEach(function (c) {
       rowsOf(c.key).forEach(function (r) {
-        var typ = ((PL[c.key] || {})[r.id] || {}).typical_price_end;
-        if (typ == null || !r.now) return;
-        r.typ = typ; r.cat = c.label; r.catKey = c.key;
-        r.off = (typ - r.now) / typ * 100;
-        all.push(r);
+        var row = (PL[c.key] || {})[r.id] || {};
+        r.cat = c.label;
+        var closes = (r.series || []).map(function (x) { return x[1]; }).filter(function (v) { return v != null; });
+        if (closes.length > 1 && r.now) {
+          var hi = Math.max.apply(null, closes);
+          if (hi > 0) { r.hi = hi; r.off = (hi - r.now) / hi * 100; peak.push(r); }
+        }
+        if (row.launch_price != null && r.now) {
+          r.launch = row.launch_price;
+          r.vsLaunch = (row.launch_price - r.now) / row.launch_price * 100;
+          launch.push(r);
+        }
       });
     });
-    var cut = all.filter(function (r) { return r.off >= 1; }).sort(function (a, b) { return b.off - a.off; });
+    var down = peak.filter(function (r) { return r.off >= 1; }).sort(function (a, b) { return b.off - a.off; });
+    var under = launch.filter(function (r) { return r.vsLaunch >= 1; }).sort(function (a, b) { return b.vsLaunch - a.vsLaunch; });
+    var over = launch.filter(function (r) { return r.vsLaunch <= -1; }).sort(function (a, b) { return a.vsLaunch - b.vsLaunch; });
 
-    var P = ui.panel("Discounts this week", "this week's floor price against the feed's usual price for the part");
+    var P = ui.panel("Discounts this week", "the current floor price against the part's own peak in the tracked weeks");
     box.appendChild(P);
     stats(P, [
-      ["Parts priced", all.length],
-      ["Below usual price", cut.length],
-      ["Deepest cut", cut.length ? pct(cut[0].off) : "-"],
-      ["Above usual price", all.filter(function (r) { return r.off < 0; }).length]
+      ["Parts with a price series", peak.length],
+      ["Off their peak", down.length],
+      ["Deepest fall", down.length ? pct(down[0].off) : "-"],
+      ["At their peak", peak.filter(function (r) { return r.off < 1; }).length]
     ]);
-    P.appendChild(ui.note("A discount here is the part's weekly floor price below the typical price the feed carries for it. It is not a sale price, a coupon or a claim that a store is running a promotion, and the feed publishes neither. Check the store before buying."));
+    P.appendChild(ui.note("A part is off its peak when this week's floor price is below the highest weekly close it has had in the weeks the feed covers. Same series on both sides, so the comparison is like for like. It is not a sale price or a promotion: the feed publishes neither, so check the store before buying."));
 
-    var D = ui.panel("Biggest cuts", "the ten deepest discounts this week");
+    var D = ui.panel("Furthest below their peak", "the ten biggest falls from a part's own high");
     box.appendChild(D);
-    if (!cut.length) D.appendChild(ui.note("Nothing in the catalog is below its usual price this week."));
-    else table(D, ["Part", "Category", "Now", "Usual price", "Below usual", "Cheapest at"],
-      cut.slice(0, 10).map(function (r) { return [r.name, r.cat, ui.usd(r.now), ui.usd(r.typ), pct(r.off), r.store || "-"]; }));
+    if (!down.length) D.appendChild(ui.note("Nothing in the catalog is below its own peak this week."));
+    else table(D, ["Part", "Category", "Now", "Peak", "Below peak", "Cheapest at"],
+      down.slice(0, 10).map(function (r) { return [r.name, r.cat, ui.usd(r.now), ui.usd(r.hi), pct(r.off), r.store || "-"]; }));
 
-    var A = ui.panel("Above the usual price", "parts trading above the feed's usual price this week");
+    var L = ui.panel("Against the launch price", "parts the feed carries a launch price for");
+    box.appendChild(L);
+    if (!launch.length) L.appendChild(ui.note("The feed carries no launch price for the parts in the catalog."));
+    else {
+      var combined = under.slice();
+      over.forEach(function (r) { if (combined.indexOf(r) < 0) combined.push(r); });
+      table(L, ["Part", "Category", "Now", "Launch price", "Change"], combined.slice(0, 12).map(function (r) {
+        return [r.name, r.cat, ui.usd(r.now), ui.usd(r.launch), pct(r.vsLaunch)];
+      }));
+      L.appendChild(ui.note("Below the launch price means cheaper now than the price the feed records at launch; above it means dearer. Memory and storage have no launch price in the feed, so they are not listed here."));
+    }
+
+    var A = ui.panel("What this sheet does not call a discount", "why the floor price is not compared with a typical price");
     box.appendChild(A);
-    var up = all.filter(function (r) { return r.off <= -1; }).sort(function (a, b) { return a.off - b.off; });
-    if (!up.length) A.appendChild(ui.note("Nothing in the catalog is above its usual price this week."));
-    else table(A, ["Part", "Category", "Now", "Usual price", "Above usual", "Cheapest at"],
-      up.slice(0, 10).map(function (r) { return [r.name, r.cat, ui.usd(r.now), ui.usd(r.typ), pct(-r.off), r.store || "-"]; }));
-
-    var T = ui.panel("Every discounted part", "sorted by the size of the discount");
-    box.appendChild(T);
-    if (!cut.length) T.appendChild(ui.note("Nothing to list this week."));
-    else table(T, ["Part", "Category", "Now", "Usual price", "Below usual", "Cheapest at"],
-      cut.map(function (r) { return [r.name, r.cat, ui.usd(r.now), ui.usd(r.typ), pct(r.off), r.store || "-"]; }));
-    T.appendChild(ui.note("One week is noise on a single model, so a discount here is a reason to look, not a reason to buy."));
+    A.appendChild(ui.note("The feed also carries a typical price for each part. It is not used here as a discount baseline, because the weekly figure is a floor price from the cheapest store and a floor sits below a typical almost every week, which would make the whole catalog look discounted while nothing had moved."));
   }
 
   BCP.addHub({
