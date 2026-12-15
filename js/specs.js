@@ -451,16 +451,14 @@
   function caseTab(box) {
     var P = ui.panel("Case database", "every case the catalog records, with the limits it stores");
     box.appendChild(P);
-    var PL = BCP.pricesLive || {}, feed = PL.pcase || {};
     tableOrCards(P, ["Case", "Accepts", "Max GPU", "Max cooler", "Max radiator", "Price (USD)"], BCP.cases.items.map(function (c) {
-      var live = feed[c.id] ? Math.round(feed[c.id].week_close) : null;
       return [c.name, (c.fits || []).join(", "),
         c.maxGpuLengthMM ? c.maxGpuLengthMM + " mm" : "not recorded",
         c.maxCoolerHeightMM ? c.maxCoolerHeightMM + " mm" : "not recorded",
         c.maxRadiatorMM ? c.maxRadiatorMM + " mm" : "not recorded",
-        (live != null ? "$" + live + " weekly feed" : "$" + c.priceUSD + " curated")];
+        "$" + c.priceUSD];
     }));
-    P.appendChild(ui.note("The catalog stores case classes with their vendor limits, not every model on the market. Prices are the curated 2025-Q3 snapshot, or the weekly US retail feed for the week in the header where the case was matched. Case dimensions, front panel ports, fan mounts and drive bays are not recorded, so they are not shown."));
+    P.appendChild(ui.note("The catalog stores case classes with their vendor limits, not every model on the market, so the price is the class estimate from the curated 2025-Q3 snapshot. The weekly retail feed is not quoted per class here: its case rows collapse to the same cheapest few models across classes, so a per-class feed price would put a real number on the wrong case. Case dimensions, front panel ports, fan mounts and drive bays are not recorded, so they are not shown."));
     var S = ui.panel("Not in the catalog", "fields a case sheet usually lists that these entries do not record");
     box.appendChild(S);
     var list = el("div", "chk-list");
