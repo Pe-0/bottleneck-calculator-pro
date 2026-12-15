@@ -52,6 +52,22 @@
   };
 
   var hubs = [];
+  // A section that throws leaves the rest of the app usable and says so, with
+  // the error kept for the Data health panel in Tools.
+  BCP.renderErrors = BCP.renderErrors || [];
+  function failed(body, sub, e) {
+    var msg = String((e && e.message) || e);
+    BCP.renderErrors.push({ at: new Date().toISOString(), section: sub.label, id: sub.id, message: msg });
+    if (BCP.renderErrors.length > 50) BCP.renderErrors.shift();
+    var p = ui.panel("This section did not load", "it stopped on an error, the rest of the app still works");
+    p.appendChild(ui.el("p", "muted", sub.label));
+    p.appendChild(ui.el("p", "muted", "The error was: " + msg));
+    var b = ui.el("button", "btn btn-ghost", "Try again"); b.type = "button";
+    b.addEventListener("click", function () { body.innerHTML = ""; try { sub.render(body); } catch (e2) { failed(body, sub, e2); } });
+    p.appendChild(b);
+    p.appendChild(ui.el("p", "muted", "Saved settings and builds are untouched. Tools, Data health lists this error and can check the stored data."));
+    body.appendChild(p);
+  }
   function hideAllViews() { document.querySelectorAll(".view").forEach(function (v) { v.classList.add("hidden"); }); }
 
   BCP.addHub = function (cfg) {
@@ -69,7 +85,11 @@
       cur = id; ui.set("hub." + cfg.key, id);
       pills.querySelectorAll(".mk-chip").forEach(function (c) { c.classList.toggle("active", c.getAttribute("data-sub") === id); });
       body.innerHTML = "";
-      cfg.subs.forEach(function (s) { if (s.id === id) { try { s.render(body); } catch (e) { body.appendChild(ui.el("p", "muted", "This section failed to load: " + e.message)); } } });
+      cfg.subs.forEach(function (s) {
+        if (s.id !== id) return;
+        try { s.render(body); }
+        catch (e) { failed(body, s, e); }
+      });
     }
     cfg.subs.forEach(function (s) {
       var c = ui.el("button", "mk-chip", s.label); c.type = "button"; c.setAttribute("data-sub", s.id);

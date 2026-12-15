@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 677 live · 🚧 30 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 680 live · 🚧 27 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -468,7 +468,7 @@ _Parked with the marketplace (depends on live price/stock APIs)._
 - ⏳ Price-Optimized Build
 - ⏳ Seller Price Comparison
 - 🚧 Multi-Store Price Comparison
-- 🚧 Lowest Price Finder
+- ✅ Lowest Price Finder
 - ✅ Component Price Aggregation
 - ⏳ Build Shopping List
 - ⏳ Shopping List Export
@@ -866,13 +866,13 @@ _Static site: server-side items don't apply yet; client-side items are listed._
 - ⏳ Fraud Detection
 - ⏳ Suspicious Activity Detection
 - ✅ Error Logging
-- 🚧 Exception Handling
+- ✅ Exception Handling
 - ✅ System Health Monitoring
 - ✅ Performance Monitoring
 - ✅ Database Integrity Monitoring
 - ⏳ Automated Backup System
 - ⏳ Disaster Recovery
-- 🚧 Data Recovery
+- ✅ Data Recovery
 - ⏳ Transaction Management
 - ⏳ Retry Mechanism
 - ⏳ Fallback System

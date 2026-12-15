@@ -1535,3 +1535,29 @@ window.I18N && window.I18N.add({
   "What this sheet does not call a discount": "اللي الورقة دي مش بتعتبره خصم", "why the floor price is not compared with a typical price": "ليه أقل سعر مش بيتقارن بسعر نموذجي",
   "The feed also carries a typical price for each part. It is not used here as a discount baseline, because the weekly figure is a floor price from the cheapest store and a floor sits below a typical almost every week, which would make the whole catalog look discounted while nothing had moved.": "التغذية شايلة كمان سعر نموذجي لكل قطعة. مش مستخدم هنا كأساس للخصم، لأن الرقم الأسبوعي هو أقل سعر من أرخص متجر، وأقل سعر بيبقى تحت السعر النموذجي كل أسبوع تقريبًا، وده هيخلي الكتالوج كله يبان مخفّض من غير ما حاجة تتحرك."
 });
+
+window.I18N && window.I18N.add({
+  "Lowest price": "أرخص سعر", "Lowest price finder": "باحث أرخص سعر",
+  "the cheapest parts the weekly feed prices, and where each was cheapest": "أرخص القطع اللي التغذية الأسبوعية بتسعرها، وفين كانت أرخص",
+  "Week low": "أقل سعر في الأسبوع", "Lowest of the run": "أقل سعر في الفترة",
+  "Shops": "متاجر", "Parts listed": "قطع معروضة",
+  "Prices are the weekly floor for the week in the header, not live quotes. Cheapest at is the store where the feed found the lowest in-stock price for that part. The feed publishes one floor price per part rather than a price for every store, so a full per-store comparison cannot be built from it; the link opens the feed's own product page where it has one.": "الأسعار هي أقل سعر في الأسبوع اللي في العنوان، مش عروض لحظية. أرخص عند هو المتجر اللي التغذية لقت فيه أقل سعر متوفر للقطعة. التغذية بتنشر أقل سعر واحد لكل قطعة مش سعر لكل متجر، فمينفعش نبني مقارنة كاملة بين المتاجر منها؛ واللينك بيفتح صفحة المنتج في التغذية نفسها لو موجودة.",
+  "No priced part matches that filter in this category.": "مفيش قطعة مسعّرة مطابقة للفلتر ده في الفئة دي.",
+  "This section did not load": "القسم ده محمّلش", "it stopped on an error, the rest of the app still works": "وقف على خطأ، وباقي التطبيق شغال",
+  "The error was: ": "الخطأ كان: ", "Try again": "حاول تاني",
+  "Saved settings and builds are untouched. Tools, Data health lists this error and can check the stored data.": "الإعدادات والتجميعات المحفوظة زي ما هي. الأدوات، صحة البيانات بتعرض الخطأ ده وتقدر تفحص البيانات المخزنة.",
+  "Data health": "صحة البيانات", "Saved data": "البيانات المحفوظة",
+  "what this browser has stored for the app, and whether it can be read": "اللي المتصفح ده مخزنه للتطبيق، وهل ينفع يتقرأ",
+  "Saved entry": "المدخل المحفوظ", "State": "الحالة", "Size": "الحجم", "Readable": "مقروء", "Cannot be read": "مش قابل للقراءة",
+  "Nothing saved in this browser yet. Settings and the current build save as you use the app.": "مفيش حاجة محفوظة في المتصفح ده لسه. الإعدادات والتجميعة الحالية بتتحفظ وانت بتستخدم التطبيق.",
+  "Every saved entry can be read.": "كل المدخلات المحفوظة مقروءة.",
+  "Refresh": "تحديث", "Export a backup": "صدّر نسخة احتياطية", "Remove unreadable entries": "احذف المدخلات غير المقروءة",
+  "Reset every saved setting": "صفّر كل الإعدادات المحفوظة",
+  "Self-check": "فحص ذاتي", "the data layers this page loaded, and any section that failed to render": "طبقات البيانات اللي الصفحة حمّلتها، وأي قسم فشل في العرض",
+  "Check": "الفحص", "Result": "النتيجة", "Detail": "التفاصيل", "Problem": "مشكلة",
+  "Weekly price feed": "تغذية الأسعار الأسبوعية", "Sections that failed this session": "أقسام فشلت في الجلسة دي",
+  "Section errors this session": "أخطاء الأقسام في الجلسة دي", "kept in memory only, cleared when the page reloads": "محفوظة في الذاكرة بس، وتتمسح لما الصفحة تتحمل تاني",
+  "When": "الوقت", "Section": "القسم", "Error": "الخطأ",
+  "A section that hits an error shows its own panel with a Try again button instead of leaving the page blank.": "أي قسم يحصل فيه خطأ بيعرض لوحة خاصة بيه فيها زرار حاول تاني بدل ما الصفحة تفضل فاضية.",
+  "The self-check reads what the page loaded. A missing layer means its data file did not load, which is a deploy or network problem rather than a saved-data problem.": "الفحص الذاتي بيقرأ اللي الصفحة حمّلته. طبقة ناقصة معناها إن ملف بياناتها محمّلش، وده مشكلة نشر أو شبكة مش مشكلة بيانات محفوظة."
+});

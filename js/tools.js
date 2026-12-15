@@ -104,7 +104,79 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+
+  // ---------- data health ----------
+  // Saved settings live in this browser only. This panel reads them back,
+  // names the entries that cannot be parsed, can export a backup and can drop
+  // just the unreadable entries. It also lists any section that failed to
+  // render this session, so a blank area has a visible cause.
+  function health(box) {
+    var P = ui.panel("Saved data", "what this browser has stored for the app, and whether it can be read");
+    box.appendChild(P);
+    var host = el("div"); P.appendChild(host);
+    var actions = el("div", "dh-row"); P.appendChild(actions);
+
+    function scan() {
+      var rows = [], bad = [], raw = {};
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k.indexOf("bcp.") !== 0) continue;
+        var v = localStorage.getItem(k), ok = true;
+        try { JSON.parse(v); } catch (e) { ok = false; }
+        raw[k] = v;
+        if (!ok) bad.push(k);
+        rows.push([k.replace("bcp.", ""), ok ? "Readable" : "Cannot be read", String((v || "").length) + " bytes"]);
+      }
+      rows.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+      host.innerHTML = "";
+      if (!rows.length) host.appendChild(ui.note("Nothing saved in this browser yet. Settings and the current build save as you use the app."));
+      else {
+        table(host, ["Saved entry", "State", "Size"], rows);
+        host.appendChild(ui.note(bad.length
+          ? bad.length + " entry or entries cannot be read. The app falls back to defaults for those and keeps working; remove them below to start them clean."
+          : "Every saved entry can be read."));
+      }
+      return { raw: raw, bad: bad };
+    }
+
+    var state = scan();
+
+    actions.appendChild(btn("Refresh", function () { state = scan(); }));
+    actions.appendChild(btn("Export a backup", function () {
+      ui.download("bcp-saved-data.json", JSON.stringify({ exported: new Date().toISOString(), entries: state.raw }, null, 2), "application/json");
+    }, "hb-btn ghost"));
+    actions.appendChild(btn("Remove unreadable entries", function () {
+      if (!state.bad.length) { alert("Nothing to remove: every saved entry can be read."); return; }
+      if (!confirm("Remove " + state.bad.length + " unreadable saved entry or entries? The rest of your saved data stays as it is.")) return;
+      state.bad.forEach(function (k) { localStorage.removeItem(k); });
+      state = scan();
+    }, "hb-btn ghost"));
+    actions.appendChild(btn("Reset every saved setting", function () {
+      if (!confirm("Reset every saved setting and the current build in this browser? Builds saved to your account are not touched.")) return;
+      Object.keys(state.raw).forEach(function (k) { localStorage.removeItem(k); });
+      state = scan();
+    }, "hb-btn ghost"));
+
+    var C = ui.panel("Self-check", "the data layers this page loaded, and any section that failed to render");
+    box.appendChild(C);
+    var rows = [];
+    function chk(name, ok, detail) { rows.push([name, ok ? "OK" : "Problem", detail || ""]); }
+    var layers = [["Processors", BCP.cpus], ["Graphics cards", BCP.gpus], ["Motherboards", BCP.motherboards], ["Memory kits", BCP.memoryKits], ["Power supplies", BCP.psus], ["Storage", BCP.storage], ["Cases", BCP.cases], ["Coolers", BCP.coolers], ["Monitors", BCP.monitors]];
+    layers.forEach(function (l) { var n = l[1] && l[1].items ? l[1].items.length : 0; chk(l[0], n > 0, n + " parts"); });
+    chk("Weekly price feed", !!(BCP.pricesLive && BCP.pricesLive.meta), BCP.pricesLive && BCP.pricesLive.meta ? "week " + BCP.pricesLive.meta.week : "missing");
+    var errs = BCP.renderErrors || [];
+    chk("Sections that failed this session", errs.length === 0, errs.length ? errs.length + " failure(s), listed below" : "none");
+    table(C, ["Check", "Result", "Detail"], rows);
+    if (errs.length) {
+      var E = ui.panel("Section errors this session", "kept in memory only, cleared when the page reloads");
+      box.appendChild(E);
+      table(E, ["When", "Section", "Error"], errs.map(function (e) { return [e.at.replace("T", " ").slice(0, 19), e.section, e.message]; }));
+      E.appendChild(ui.note("A section that hits an error shows its own panel with a Try again button instead of leaving the page blank."));
+    }
+    C.appendChild(ui.note("The self-check reads what the page loaded. A missing layer means its data file did not load, which is a deploy or network problem rather than a saved-data problem."));
+  }
+
     BCP.addHub({ key: "tools", label: "Tools", before: "dash", title: "Handy tools.", intro: "Check cables and ports, plan several monitors, identify your parts from pasted specs, scan a build QR code, estimate resale value and compare hardware generations.",
-      subs: [{ id: "display", label: "Cables and sync", render: display }, { id: "multi", label: "Multi-monitor", render: multi }, { id: "id", label: "Identify and scan", render: identify }, { id: "resale", label: "Resale value", render: resale }, { id: "gen", label: "Generations", render: generations }] });
+      subs: [{ id: "display", label: "Cables and sync", render: display }, { id: "multi", label: "Multi-monitor", render: multi }, { id: "id", label: "Identify and scan", render: identify }, { id: "resale", label: "Resale value", render: resale }, { id: "gen", label: "Generations", render: generations }, { id: "health", label: "Data health", render: health }] });
   });
 })();

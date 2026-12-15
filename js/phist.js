@@ -385,6 +385,63 @@
     A.appendChild(ui.note("The feed also carries a typical price for each part. It is not used here as a discount baseline, because the weekly figure is a floor price from the cheapest store and a floor sits below a typical almost every week, which would make the whole catalog look discounted while nothing had moved."));
   }
 
+
+  // ---------- 6. lowest price finder ----------
+  // The feed publishes one floor price per part and the store where it was
+  // found, not a price per store, so this sheet ranks parts by price and names
+  // the cheapest store. It never claims a full per-store comparison.
+  function lowestTab(box) {
+    var st = ui.get("ph.low", { cat: "gpu", q: "" });
+    var P = ui.panel("Lowest price finder", "the cheapest parts the weekly feed prices, and where each was cheapest");
+    box.appendChild(P);
+    var host = el("div"); P.appendChild(host);
+    var mkt = PL.market || {};
+    function linkFor(catKey, rec) {
+      var rows = mkt[catKey] || [], want = String((rec && rec.pricifyName) || "").toLowerCase();
+      if (!want) return "";
+      for (var i = 0; i < rows.length; i++) if (String(rows[i][0]).toLowerCase() === want) return rows[i][8] || "";
+      return "";
+    }
+    function draw() {
+      host.innerHTML = "";
+      pillRow(host, CATS.map(function (c) { return [c.key, c.label]; }), st.cat, function (v) { st.cat = v; ui.set("ph.low", st); draw(); });
+      var q = el("input"); q.type = "search"; q.className = "sm-q"; q.placeholder = "Filter by name"; q.value = st.q;
+      q.addEventListener("input", function () { st.q = q.value; ui.set("ph.low", st); draw(); });
+      host.appendChild(q);
+      var priced = (PL[st.cat] || {});
+      var rows = rowsOf(st.cat).filter(function (r) { return !st.q || r.name.toLowerCase().indexOf(st.q.toLowerCase()) >= 0; })
+        .sort(function (a, b) { return a.now - b.now; });
+      if (!rows.length) { host.appendChild(ui.note("No priced part matches that filter in this category.")); return; }
+      var t = el("table", "cmp-table lab-table"), h = el("tr");
+      ["Part", "Now", "Week low", "Lowest of the run", "Cheapest at", "Shops", ""].forEach(function (x) { h.appendChild(el("th", null, x)); });
+      t.appendChild(h);
+      rows.forEach(function (r) {
+        var rec = priced[r.id] || {};
+        var runLow = (r.series || []).length > 1 ? Math.min.apply(null, r.series.map(function (x) { return x[1]; })) : null;
+        var tr = el("tr");
+        tr.appendChild(el("th", null, r.name));
+        var c1 = el("td"); c1.appendChild(el("span", "ltr", ui.usd(r.now))); tr.appendChild(c1);
+        var c2 = el("td"); c2.appendChild(el("span", "ltr", ui.usd(r.low))); tr.appendChild(c2);
+        var c3 = el("td"); c3.appendChild(el("span", "ltr", runLow == null ? "-" : ui.usd(runLow))); tr.appendChild(c3);
+        tr.appendChild(el("td", null, r.store || "-"));
+        var c5 = el("td"); c5.appendChild(el("span", "ltr", String(rec.shops_in_stock_end == null ? "-" : rec.shops_in_stock_end))); tr.appendChild(c5);
+        var c6 = el("td", "mk-link"), u = linkFor(st.cat, rec);
+        if (u) { var a = el("a", null, "All store prices"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; c6.appendChild(a); }
+        tr.appendChild(c6);
+        t.appendChild(tr);
+      });
+      var w = el("div", "lab-scroll"); w.appendChild(t); host.appendChild(w);
+      stats(host, [
+        ["Parts listed", rows.length],
+        ["Cheapest", ui.usd(rows[0].now)],
+        ["Dearest", ui.usd(rows[rows.length - 1].now)],
+        ["Week", PL.meta.week]
+      ]);
+      host.appendChild(ui.note("Prices are the weekly floor for the week in the header, not live quotes. Cheapest at is the store where the feed found the lowest in-stock price for that part. The feed publishes one floor price per part rather than a price for every store, so a full per-store comparison cannot be built from it; the link opens the feed's own product page where it has one."));
+    }
+    draw();
+  }
+
   BCP.addHub({
     key: "phist", label: "Price history", before: "dash",
     title: "Price history.",
@@ -394,7 +451,8 @@
       { id: "movers", label: "Movers", render: moversTab },
       { id: "build", label: "Build total", render: buildTab },
       { id: "coverage", label: "Coverage", render: coverageTab },
-      { id: "deals", label: "Discounts", render: dealsTab }
+      { id: "deals", label: "Discounts", render: dealsTab },
+      { id: "lowest", label: "Lowest price", render: lowestTab }
     ]
   });
 })();
