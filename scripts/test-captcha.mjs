@@ -3,8 +3,12 @@ import fs from "node:fs";
 import vm from "node:vm";
 
 const src = fs.readFileSync(process.env.HOME + "/bcp/js/auth.js", "utf8");
+// The production build ships a real (public) site key. The inert build is simulated by
+// blanking that literal, so the "feature off" path stays covered by this test.
+const SITEKEY = (src.match(/"(0x[A-Za-z0-9_-]{20,})"/) || [])[1] || "";
+const inertSrc = SITEKEY ? src.replace('"' + SITEKEY + '"', '""') : src;
 const noop = () => {};
-function makeCtx(sitekey) {
+function makeCtx(sitekey, source) {
   const ctx = {
     window: {}, document: { addEventListener: noop, querySelector: () => null, querySelectorAll: () => [], createElement: () => ({ textContent: "", innerHTML: "", addEventListener: noop, appendChild: noop }), head: { appendChild: noop }, body: {} },
     location: { search: "", pathname: "/", origin: "https://bcalc.mooo.com", hash: "" },
@@ -16,7 +20,7 @@ function makeCtx(sitekey) {
   ctx.window = ctx;
   ctx.globalThis = ctx;
   vm.createContext(ctx);
-  vm.runInContext(src, ctx);
+  vm.runInContext(source || src, ctx);
   return ctx;
 }
 
@@ -27,8 +31,8 @@ function check(name, got, want) {
   console.log((ok ? "PASS " : "FAIL ") + name + (ok ? "" : `\n  got:  ${JSON.stringify(got)}\n  want: ${JSON.stringify(want)}`));
 }
 
-// 1. No sitekey configured: the feature is inert, nothing is attached to auth calls.
-const off = makeCtx("");
+// 1. Sitekey blanked (inert build): nothing is attached to auth calls.
+const off = makeCtx("", inertSrc);
 check("off: sitekey empty", off.BCP.authCaptcha.sitekey(), "");
 check("off: no options attached", off.BCP.authCaptcha.options(), null);
 check("off: never blocks", off.BCP.authCaptcha.needed(), false);
@@ -52,7 +56,11 @@ check("signUp passes options", /sb\.auth\.signUp\(\{ email: email, password: pas
 check("signIn passes options", /sb\.auth\.signInWithPassword\(\{ email: email, password: pass, options: cap \|\| undefined \}\)/.test(s), true);
 check("reset passes captchaToken", /resetPasswordForEmail\(email, \{ redirectTo: location\.origin \+ location\.pathname, captchaToken:/.test(s), true);
 check("no secret key value in the client", /(?:secret|private)[A-Za-z_]*\s*[:=]\s*["']([A-Za-z0-9_-]{16,})["']/i.test(s), false);
-check("no long 0x key pattern", /0x[A-Za-z0-9]{20,}/.test(s), false);
+// The only 0x key allowed in the client is the public site key, and it must be that one.
+const keys = s.match(/0x[A-Za-z0-9_-]{20,}/g) || [];
+check("exactly one 0x key in the client", keys.length, 1);
+check("that key is the public site key", keys[0] === SITEKEY && SITEKEY.length > 20, true);
+check("default sitekey is the shipped one", makeCtx("").BCP.authCaptcha.sitekey(), SITEKEY);
 
 console.log(bad === 0 ? "ALL PASS" : bad + " FAILED");
 process.exit(bad === 0 ? 0 : 1);
