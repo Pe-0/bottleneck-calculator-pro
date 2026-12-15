@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 657 live · 🚧 50 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 658 live · 🚧 49 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -680,7 +680,7 @@ _Accounts and cloud saves are live (Supabase); social features themselves not st
 - ✅ Memory Bandwidth Analysis
 - ✅ Storage Workload Analysis
 - ✅ Hardware Utilization Estimator
-- 🚧 Workload Distribution Analysis
+- ✅ Workload Distribution Analysis
 - ✅ Rendering Time Estimator
 - ✅ Video Export Time Estimator
 - ✅ AI Model Performance Estimator

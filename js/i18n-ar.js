@@ -1276,3 +1276,25 @@ window.I18N && window.I18N.add({"Too many sign-in attempts from this connection.
 
 /* Sign-in human check */
 window.I18N && window.I18N.add({"Finish the human check above, then try again.": "خلّص التحقق اللي فوق وبعدين جرب تاني."});
+
+/* Workload distribution (bench hub) */
+window.I18N && window.I18N.add({
+  "Load split": "توزيع الحمل",
+  "Workload distribution": "توزيع الحمل",
+  "Where the model puts the limit across workloads and resolutions": "فين بيحط النموذج الحد عبر أنواع الاستخدام والدقات",
+  "CPU-limited": "محدود بالمعالج",
+  "GPU-limited": "محدود بكرت الشاشة",
+  "Balanced": "متوازن",
+  "Nine combinations: three workloads at three resolutions, each judged by the same rule-based model the calculator uses. The counts above say which part the model treats as the constraint in each combination.": "تسع حالات: تلات أنواع استخدام بتلات دقات، كل واحدة محسوبة بنفس النموذج القائم على قواعد اللي بيستخدمه الحاسبة. الأرقام اللي فوق بتقول النموذج شايف مين الحد في كل حالة.",
+  "Every combination": "كل الحالات",
+  "Rows are workloads, columns are resolutions": "الصفوف أنواع الاستخدام والأعمدة الدقات",
+  "Each cell is the bottleneck figure for that combination and the part that limits it. A wider percentage means a wider gap between the two parts.": "كل خانة فيها نسبة عنق الزجاجة للحالة دي والقطعة اللي بتحده. النسبة الأكبر معناها فرق أكبر بين القطعتين.",
+  "CPU demand at the selected resolution": "احتياج المعالج في الدقة المختارة",
+  "How much of the processor the card needs to be fully fed": "قد إيه الكرت محتاج من المعالج علشان يشتغل كامل",
+  "CPU score needed / available": "درجة المعالج المطلوبة / المتاحة",
+  "Card fully fed": "الكرت بياخد اللي محتاجه",
+  "Processor close to the limit": "المعالج قريب من حده",
+  "Processor cannot keep up": "المعالج مش لاحق",
+  "Not measured utilisation: the app has never measured your parts. Every figure here is the same rule-based estimate the calculator shows, applied to each workload and resolution, so the split moves when you change a part or the resolution.": "دي مش قياسات استخدام حقيقية: التطبيق ما قاسش قطعك أبدًا. كل رقم هنا هو نفس التقدير القائم على قواعد اللي بتعرضه الحاسبة، مطبّق على كل نوع استخدام وكل دقة، فالتوزيع بيتغير لما تغيّر قطعة أو الدقة.",
+  "The distribution is computed from the current build.": "التوزيع محسوب من التجميعة الحالية."
+});

@@ -389,6 +389,75 @@
     return any ? t : null;
   }
 
+  // ---------- 6. workload distribution ----------
+  // The same rule-based bottleneck model the calculator uses, applied to every
+  // workload and resolution combination, so the split between the two parts is
+  // visible across the whole matrix instead of one cell at a time. Model output,
+  // not measured utilisation.
+  var DIST_WL = [["gaming", "Gaming"], ["streaming", "Streaming"], ["productivity", "Productivity"]];
+
+  function distTab(box) {
+    var s = sel();
+    var P = ui.panel("Workload distribution", "Where the model puts the limit across workloads and resolutions");
+    box.appendChild(P);
+    var cpuB = s.cpu ? cb(s.cpu) : null, gpuS = s.gpu ? gsc(s.gpu) : null;
+    if (!cpuB || gpuS == null) {
+      ui.empty(P, "Pick a processor and a graphics card first.", "The distribution is computed from the current build.", "Open the calculator", function () {
+        document.querySelector('.tab-btn[data-view="calc"]').click();
+      });
+      return;
+    }
+    var cells = [];
+    DIST_WL.forEach(function (w) {
+      RES.forEach(function (r) {
+        cells.push({ wl: w[0], wlLabel: w[1], res: r[0], resLabel: r[1], bn: eng.bottleneck(cpuB, gpuS, r[0], w[0], s.cpu) });
+      });
+    });
+    function cellFor(wl, res) {
+      return cells.filter(function (x) { return x.wl === wl && x.res === res; })[0];
+    }
+    var cpuN = cells.filter(function (c) { return c.bn.limiter === "cpu"; }).length;
+    var gpuN = cells.filter(function (c) { return c.bn.limiter === "gpu"; }).length;
+    var balN = cells.filter(function (c) { return c.bn.limiter === "balanced"; }).length;
+    stats(P, [["CPU-limited", String(cpuN)], ["GPU-limited", String(gpuN)], ["Balanced", String(balN)]]);
+    P.appendChild(ui.note("Nine combinations: three workloads at three resolutions, each judged by the same rule-based model the calculator uses. The counts above say which part the model treats as the constraint in each combination."));
+
+    var T = ui.panel("Every combination", "Rows are workloads, columns are resolutions");
+    box.appendChild(T);
+    table(T, ["Workload", "1080p", "1440p", "4K"], DIST_WL.map(function (w) {
+      var line = [w[1]];
+      RES.forEach(function (r) {
+        var b = cellFor(w[0], r[0]).bn;
+        line.push(b.pct + "% \u00b7 " + (b.limiter === "cpu" ? "CPU" : b.limiter === "gpu" ? "GPU" : "Balanced"));
+      });
+      return line;
+    }));
+    T.appendChild(ui.note("Each cell is the bottleneck figure for that combination and the part that limits it. A wider percentage means a wider gap between the two parts."));
+
+    var D = ui.panel("CPU demand at the selected resolution", "How much of the processor the card needs to be fully fed");
+    box.appendChild(D);
+    var list = el("div", "chk-list");
+    DIST_WL.forEach(function (w) {
+      var b = cellFor(w[0], s.res).bn;
+      var share = b.cpuScore > 0 ? Math.round(b.requiredCpuScore / b.cpuScore * 100) : 0;
+      var cls = share <= 100 ? "good" : share <= 130 ? "mid" : "bad";
+      var verdict = share <= 100 ? "Card fully fed" : share <= 130 ? "Processor close to the limit" : "Processor cannot keep up";
+      var card = el("div", "warn " + (cls === "good" ? "ok" : cls === "mid" ? "warn" : "bad"));
+      card.appendChild(el("p", null, w[1]));
+      var bar = el("div", "rv-bar"), fill = el("div", "rv-fill " + cls);
+      fill.style.width = Math.min(100, share) + "%";
+      bar.appendChild(fill);
+      card.appendChild(bar);
+      var line = el("p", "muted", "CPU score needed / available");
+      line.appendChild(el("span", "ltr", " " + b.requiredCpuScore + " / " + b.cpuScore));
+      card.appendChild(line);
+      card.appendChild(el("p", null, verdict));
+      list.appendChild(card);
+    });
+    D.appendChild(list);
+    D.appendChild(ui.note("Not measured utilisation: the app has never measured your parts. Every figure here is the same rule-based estimate the calculator shows, applied to each workload and resolution, so the split moves when you change a part or the resolution."));
+  }
+
   BCP.addHub({
     key: "bench", label: "Benchmarks", before: "dash",
     title: "Benchmarks.",
@@ -398,7 +467,8 @@
       { id: "synth", label: "Multi-core", render: synthTab },
       { id: "real", label: "Real world", render: realTab },
       { id: "sheet", label: "Result sheet", render: sheetTab },
-      { id: "conf", label: "Confidence", render: confTab }
+      { id: "conf", label: "Confidence", render: confTab },
+      { id: "dist", label: "Load split", render: distTab }
     ]
   });
 })();
