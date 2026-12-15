@@ -320,9 +320,9 @@
     var pricePts = clampPts((pricedNeed && priced === pricedNeed ? 80 : 55) - pPen);
     var bn = c && g ? eng.bottleneck(c, g, s.res, s.workload, s.cpu) : null;
     var preds = [
-      { label: "Processor gaming score", value: c ? c.gaming + "/100" : "-", pts: clampPts(cpuC.pts - bPen), why: cpuC.why, ded: bPen },
-      { label: "Processor multi-core score", value: c ? c.productivity + "/100" : "-", pts: clampPts(cpuC.pts - bPen), why: cpuC.why, ded: bPen },
-      { label: "Graphics score", value: g ? g + "/100" : "-", pts: clampPts(gpuC.pts - bPen), why: gpuC.why, ded: bPen },
+      { label: "Processor gaming score", value: c ? String(c.gaming) : "-", pts: clampPts(cpuC.pts - bPen), why: cpuC.why, ded: bPen },
+      { label: "Processor multi-core score", value: c ? String(c.productivity) : "-", pts: clampPts(cpuC.pts - bPen), why: cpuC.why, ded: bPen },
+      { label: "Graphics score", value: g ? String(g) : "-", pts: clampPts(gpuC.pts - bPen), why: gpuC.why, ded: bPen },
       { label: "Bottleneck percentage", value: resLbl + "  ·  " + (bn ? bn.pct + "% " + bn.limiter : "-"), pts: clampPts(pair - bPen - 5), why: "Built from both scores through the resolution and workload model, so it inherits the weaker of the two parts and adds one step of estimation.", ded: bPen + 5 },
       { label: "Average frame rate", value: resLbl + "  ·  " + (c && g ? avgFps(s) + " fps" : "-"), pts: clampPts(pair - bPen - gPen - 10), why: "Multiplies the two scores by a game baseline, which stacks a third estimate on top of the two scores.", ded: bPen + gPen + 10 },
       { label: "Build total price", value: ui.usd(buildTotal(s)), pts: pricePts, why: priced + " of " + pricedNeed + " selected parts carry a curated price. Prices are a snapshot, not live listings.", ded: 80 - pricePts }

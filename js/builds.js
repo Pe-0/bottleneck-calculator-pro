@@ -45,7 +45,7 @@
     var wl = wlOf(S.use), res = S.res, h = eng.buildHealth(selOf(b, res, wl)), hs = h ? h.score : 0, d = el("div", "adv-block");
     d.appendChild(el("h3", null, (k === 0 ? "Top pick: " : "Option " + (k + 1) + ": ") + b.cpu.name + " + " + b.gpu.name + " - " + ui.usd(b.total)));
     d.appendChild(el("p", "muted", [b.mobo.name, b.ram.name, b.storage.name, b.psu.name, b.cooler.name].join(", ")));
-    var st = el("div", "pw-stats"); st.appendChild(ui.stat("Performance", Math.round(b.score) + "/100")); st.appendChild(ui.stat("Value", Math.round(100 * (b.score / b.total) / ctx.bestVal) + "/100")); st.appendChild(ui.stat("Compatibility", grade(hs) + " (" + hs + ")")); st.appendChild(ui.stat("Bottleneck", b.pct + "% " + b.limiter)); d.appendChild(st);
+    var st = el("div", "pw-stats"); st.appendChild(ui.stat("Performance index", String(Math.round(b.score)))); st.appendChild(ui.stat("Value", Math.round(100 * (b.score / b.total) / ctx.bestVal) + "/100")); st.appendChild(ui.stat("Compatibility", grade(hs) + " (" + hs + ")")); st.appendChild(ui.stat("Bottleneck", b.pct + "% " + b.limiter)); d.appendChild(st);
     var g = S.game && BCP.games.items.filter(function (x) { return x.id === S.game; })[0];
     var line = []; if (g && wl !== "productivity") line.push(g.name + ": about " + fpsFor(b, g, res, wl) + " fps at " + RES[res]);
     var sw = S.sw && BCP.software.items.filter(function (x) { return x.id === S.sw; })[0];
@@ -141,7 +141,7 @@
     else if (/AM4/.test(b.cpu.socket)) L.push("AM4 socket: no new processors are coming for this board.");
     else L.push("The board socket is not one of the long-lived ones in the database.");
     L.push(b.mobo.ramSlots + " memory slots, " + (b.ram.modules || 2) + " used by the kit.");
-    L.push(b.mobo.m2Slots + " M.2 slots for extra drives.");
+    L.push(b.mobo.m2Slots + " M.2 slot" + (b.mobo.m2Slots === 1 ? "" : "s") + " for extra drives.");
     L.push(b.psu.wattageW + " W supply against " + eng.recommendedPsuW(b.cpu.tdpW, b.gpu.tdpW) + " W recommended.");
     return L;
   }
@@ -171,7 +171,7 @@
     P.appendChild(el("h3", "an-sub", b.cpu.name + " + " + b.gpu.name + " - " + ui.usd(b.total)));
     P.appendChild(el("p", "muted", [b.mobo.name, b.ram.name, b.storage.name, b.psu.name, b.cooler.name].join(", ") + "."));
     var st = el("div", "pw-stats");
-    st.appendChild(ui.stat("Performance", Math.round(b.score) + "/100"));
+    st.appendChild(ui.stat("Performance index", String(Math.round(b.score))));
     st.appendChild(ui.stat("Bottleneck at " + RES[res], b.pct + "% " + b.limiter));
     st.appendChild(ui.stat("Compatibility", grade(hs) + " (" + hs + ")"));
     st.appendChild(ui.stat("Silicon draw", (b.cpu.tdpW + b.gpu.tdpW) + " W"));
@@ -196,7 +196,7 @@
       P.appendChild(el("p", null, v.cpu.name + " + " + v.gpu.name + " - " + ui.usd(v.total)));
       P.appendChild(el("p", "muted", [v.mobo.name, v.ram.name, v.storage.name, v.psu.name, v.cooler.name].join(", ") + "."));
       var vs = el("div", "pw-stats");
-      vs.appendChild(ui.stat("Performance", Math.round(v.score) + "/100"));
+      vs.appendChild(ui.stat("Performance index", String(Math.round(v.score))));
       vs.appendChild(ui.stat("Of the top score", Math.round(100 * v.score / b.score) + "%"));
       vs.appendChild(ui.stat("Of the top price", Math.round(100 * v.total / b.total) + "%"));
       vs.appendChild(ui.stat("Compatibility", grade(vh ? vh.score : 0) + " (" + (vh ? vh.score : 0) + ")"));
@@ -212,19 +212,23 @@
     var picks = FLAG.map(function (F) { return { F: F, pk: pickFor(F) }; });
     var P = ui.panel("Six flagship jobs", "each one the engine's top-scoring build inside a fixed ceiling");
     P.appendChild(el("p", null, "A flagship here is the strongest part list the engine can assemble for one specific job at a price ceiling, not a curated or sponsored machine. Every card also shows the cheapest build that stays within 10% of that pick. Change the ceiling or the job in Recommended builds if you want a different shape."));
-    var ul = el("div", "chk-list"), seen = {}, shared = 0;
+    var ul = el("div", "chk-list"), gpuSeen = {}, topGpu = null, topN = 0;
     picks.forEach(function (o) {
       var b = o.pk && o.pk.top; if (!b) return;
-      var key = b.cpu.id + "|" + b.gpu.id;
-      seen[key] = (seen[key] || 0) + 1;
+      gpuSeen[b.gpu.id] = (gpuSeen[b.gpu.id] || 0) + 1;
+      if (gpuSeen[b.gpu.id] > topN) { topN = gpuSeen[b.gpu.id]; topGpu = b.gpu.name; }
       var d = el("div", "warn info");
       d.appendChild(el("p", null, o.F[1]));
-      d.appendChild(factLine(ui.usd(b.total) + "  ·  " + Math.round(b.score) + "/100  ·  " + b.cpu.name + " + " + b.gpu.name + (o.pk.value ? "  ·  value " + ui.usd(o.pk.value.total) : "")));
+      d.appendChild(factLine(ui.usd(b.total) + "  ·  index " + Math.round(b.score) + "  ·  " + b.cpu.name + " + " + b.gpu.name + (o.pk.value ? "  ·  value " + ui.usd(o.pk.value.total) : "")));
       ul.appendChild(d);
     });
-    Object.keys(seen).forEach(function (k) { if (seen[k] > 1) shared += seen[k]; });
     P.appendChild(ul);
-    if (shared > 1) P.appendChild(ui.note(shared + " of the six jobs land on the same processor and graphics card, because that pair leads every score in the catalog. Those ceilings are headroom rather than a target, and the value pick under each card is the one that changes."));
+    if (topN > 1) {
+      P.appendChild(el("p", "muted", "Most picks share one graphics card"));
+      P.appendChild(factLine(topN + " of " + FLAG.length + "  ·  " + topGpu));
+      P.appendChild(ui.note("That card leads every graphics score in the catalog, so those ceilings are headroom rather than a target. The processor and the value pick under each card are what actually change."));
+    }
+    P.appendChild(ui.note("The performance index uses the benchmark anchors: RTX 4090 = 100 graphics, 9950X = 100 multi-core. It is an index, not a percentage, so a build can score above 100 when it beats the anchor."));
     P.appendChild(ui.note("Ceilings cover the whole part list the engine assembles (processor, graphics, board, memory, drive, power supply, cooler) at curated prices; a case is not included because you pick it in the calculator. Every figure is an estimate from the benchmarks layer, not a measurement on your machine. Nobody sells these and no store is involved: the lists are yours to source."));
     box.appendChild(P);
     FLAG.forEach(function (F) { flagCard(box, F); });

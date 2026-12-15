@@ -21,7 +21,7 @@ window.BCP.cpus = {
     // ---- AMD AM5 (Zen 5 / Zen 4) ----
     { id: "r7-9850x3d",brand: "AMD", name: "Ryzen 7 9850X3D",socket: "AM5", cores: 8,  threads: 16, boostGHz: 5.6, tdpW: 120, launchYear: 2026, baseGHz: 4.7, l3MB: 104, arch: "Zen 5" },
     { id: "r9-9950x3d",brand: "AMD", name: "Ryzen 9 9950X3D",socket: "AM5", cores: 16, threads: 32, boostGHz: 5.7, tdpW: 170, launchYear: 2025, baseGHz: 4.3, l3MB: 128, arch: "Zen 5" },
-    { id: "r9-9950x3d2",brand: "AMD", name: "Ryzen 9 9950X3D2",socket: "AM5", cores: 16, threads: 32, boostGHz: 5.7, tdpW: 170, launchYear: 2026, baseGHz: 4.3, l3MB: 192, arch: "Zen 5" },
+    { id: "r9-9950x3d2",brand: "AMD", name: "Ryzen 9 9950X3D2",socket: "AM5", cores: 16, threads: 32, boostGHz: 5.6, tdpW: 200, launchYear: 2026, baseGHz: 4.3, l3MB: 192, arch: "Zen 5" },
     { id: "r9-9900x3d",brand: "AMD", name: "Ryzen 9 9900X3D",socket: "AM5", cores: 12, threads: 24, boostGHz: 5.5, tdpW: 120, launchYear: 2025, baseGHz: 4.4, l3MB: 128, arch: "Zen 5" },
     { id: "r9-7950x3d",brand: "AMD", name: "Ryzen 9 7950X3D",socket: "AM5", cores: 16, threads: 32, boostGHz: 5.7, tdpW: 120, launchYear: 2023, baseGHz: 4.2, l3MB: 128, arch: "Zen 4" },
     { id: "r9-7900x3d",brand: "AMD", name: "Ryzen 9 7900X3D",socket: "AM5", cores: 12, threads: 24, boostGHz: 5.6, tdpW: 120, launchYear: 2023, baseGHz: 4.4, l3MB: 128, arch: "Zen 4" },
