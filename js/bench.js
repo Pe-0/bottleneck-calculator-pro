@@ -428,10 +428,11 @@
 
     var T = ui.panel("Every combination", "Rows are workloads, columns are resolutions");
     box.appendChild(T);
-    function cellText(b) {
+    function cellText(b, prefix) {
       // One isolated left-to-right run per cell, so Arabic keeps the number and
       // the limiter in order instead of reordering them.
-      return el("span", "ltr", b.pct + "% \u00b7 " + (b.limiter === "cpu" ? "CPU" : b.limiter === "gpu" ? "GPU" : "Balanced"));
+      var lim = b.limiter === "cpu" ? "CPU" : b.limiter === "gpu" ? "GPU" : "Balanced";
+      return el("span", "ltr", (prefix ? prefix + " \u00b7 " : "") + b.pct + "% \u00b7 " + lim);
     }
     var wide = el("div", "dist-wide");
     table(wide, ["Workload", "1080p", "1440p", "4K"], DIST_WL.map(function (w) {
@@ -447,9 +448,7 @@
       card.appendChild(el("p", null, w[1]));
       RES.forEach(function (r) {
         var row = el("p", "muted");
-        row.appendChild(el("span", "ltr", r[1]));
-        row.appendChild(document.createTextNode(" "));
-        row.appendChild(cellText(cellFor(w[0], r[0]).bn));
+        row.appendChild(cellText(cellFor(w[0], r[0]).bn, r[1]));
         card.appendChild(row);
       });
       narrow.appendChild(card);
