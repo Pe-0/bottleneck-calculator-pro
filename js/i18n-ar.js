@@ -1305,6 +1305,7 @@ window.I18N && window.I18N.add({
   "built from what this device already knows about your choices": "مبنية على اللي الجهاز ده يعرفه عن اختياراتك",
   "Saved builds": "التجميعات المحفوظة",
   "Watched parts": "قطع مراقبة",
+  "Favorites": "المفضلة",
   "Processor": "المعالج",
   "Graphics card": "كرت الشاشة",
   "Watchlist": "قائمة المراقبة",
