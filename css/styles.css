@@ -964,3 +964,6 @@ html.is-rtl .skip-link:focus { right: 12px; }
 .chk-fact { margin-top: 4px; font-size: 0.8rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .chk-detail { margin-top: 4px; font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
 @media (max-width: 720px) { .chk-head { flex-wrap: wrap; } }
+
+/* Turnstile CAPTCHA slot in the account form (only rendered when a sitekey is set) */
+.auth-captcha { display: flex; justify-content: center; margin: 2px 0 12px; min-height: 0; }

@@ -21,6 +21,43 @@
     if (el) { el.textContent = msg || ""; el.classList.toggle("acct-err", !!isErr); }
   }
 
+  // Cloudflare Turnstile (CAPTCHA). Inert until a sitekey is set here AND the same
+  // widget's secret is enabled in Supabase Auth. With no sitekey the sign-in,
+  // sign-up and reset flows behave exactly as before.
+  var TURNSTILE_SITEKEY = (window.BCP && window.BCP.turnstileSitekey) || "";
+  var captchaToken = "", captchaWidget = null, captchaScript = null;
+
+  function captchaOptions() {
+    return TURNSTILE_SITEKEY ? { captchaToken: captchaToken || "" } : null;
+  }
+  function captchaNeeded() { return !!TURNSTILE_SITEKEY && !captchaToken; }
+  function captchaReset() {
+    captchaToken = "";
+    if (captchaWidget !== null && window.turnstile) { try { window.turnstile.reset(captchaWidget); } catch (e) {} }
+  }
+  function mountCaptcha(host) {
+    if (!TURNSTILE_SITEKEY || !host) return;
+    function render() {
+      if (!window.turnstile) return;
+      host.innerHTML = "";
+      captchaWidget = window.turnstile.render(host, {
+        sitekey: TURNSTILE_SITEKEY,
+        callback: function (t) { captchaToken = t; },
+        "expired-callback": function () { captchaToken = ""; },
+        "error-callback": function () { captchaToken = ""; }
+      });
+    }
+    if (window.turnstile) { render(); return; }
+    if (captchaScript) { captchaScript.addEventListener("load", render); return; }
+    captchaScript = document.createElement("script");
+    captchaScript.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    captchaScript.async = true;
+    captchaScript.defer = true;
+    captchaScript.addEventListener("load", render);
+    document.head.appendChild(captchaScript);
+  }
+  if (window.BCP) window.BCP.authCaptcha = { sitekey: function () { return TURNSTILE_SITEKEY; }, token: function (t) { if (t !== undefined) captchaToken = t; return captchaToken; }, options: captchaOptions, needed: captchaNeeded, reset: captchaReset };
+
   // Sign-in error text. Ordinary failures stay generic so the form never hints at
   // whether an address has an account; a rate limit is the one case the user can
   // actually act on, so it says so plainly.
@@ -102,11 +139,13 @@
         '<input type="email" id="acctEmail" placeholder="you@example.com" autocomplete="email" /></label>' +
         '<label class="auth-field"><span>Password</span>' +
         '<input type="password" id="acctPass" placeholder="Your password" autocomplete="current-password" /></label>' +
+        (TURNSTILE_SITEKEY ? '<div class="auth-captcha" id="acctCaptcha"></div>' : '') +
         '<button type="button" id="acctSignIn" class="auth-primary">Sign in</button>' +
         '<button type="button" id="acctForgot" class="auth-forgot">Forgot password?</button>' +
         '<div class="auth-divider"><span>New to Bottleneck Calculator Pro?</span></div>' +
         '<button type="button" id="acctSignUp" class="auth-secondary">Create an account</button>' +
         '<div class="acct-status muted" id="acctStatus"></div>';
+      mountCaptcha($("#acctCaptcha"));
       $("#acctSignIn").addEventListener("click", function () { doAuth("in"); });
       $("#acctSignUp").addEventListener("click", function () { doAuth("up"); });
       $("#acctForgot").addEventListener("click", doReset);
@@ -164,9 +203,12 @@
   function doAuth(mode) {
     var email = ($("#acctEmail") || {}).value, pass = ($("#acctPass") || {}).value;
     if (!email || !pass) { status("Enter email and password.", true); return; }
+    if (captchaNeeded()) { status("Finish the human check above, then try again.", true); return; }
     status(mode === "up" ? "Creating account..." : "Signing in...");
-    var p = mode === "up" ? sb.auth.signUp({ email: email, password: pass })
-                          : sb.auth.signInWithPassword({ email: email, password: pass });
+    var cap = captchaOptions();
+    var p = mode === "up" ? sb.auth.signUp({ email: email, password: pass, options: cap || undefined })
+                          : sb.auth.signInWithPassword({ email: email, password: pass, options: cap || undefined });
+    p.then(function () { captchaReset(); }, function () { captchaReset(); });
     p.then(function (res) {
       if (res.error) { status(authErrorText(res.error, mode), true); return; }
       if (mode === "up" && !res.data.session) {
@@ -180,12 +222,15 @@
   function doReset() {
     var email = ($("#acctEmail") || {}).value;
     if (!email) { status("Enter your email above first, then click Forgot password.", true); return; }
+    if (captchaNeeded()) { status("Finish the human check above, then try again.", true); return; }
     status("Sending reset link...");
-    sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })
+    var capR = captchaOptions();
+    sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname, captchaToken: capR ? capR.captchaToken : undefined })
       .then(function (res) {
+        captchaReset();
         if (res.error) { status(authErrorText(res.error, "reset"), true); return; }
         status("Reset link sent - check your email and open the link on this device.");
-      }).catch(function (e) { status(authErrorText(e, "reset"), true); });
+      }).catch(function (e) { captchaReset(); status(authErrorText(e, "reset"), true); });
   }
 
   function doSetPassword() {
