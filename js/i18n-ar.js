@@ -1391,3 +1391,18 @@ window.I18N && window.I18N.add({
   "Case fans (assumed #)": "مراوح العلبة (بافتراض #)",
   "~#W per fan at full speed; the catalog does not record fan counts per case": "~# واط لكل مروحة على أقصى سرعة؛ القائمة مش مسجلة عدد المراوح لكل علبة"
 });
+
+/* Fan row note */
+window.I18N && window.I18N.add({
+  "1-2 CPU cooler fans": "مروحة أو اتنين للمبرد"
+});
+
+/* Derived metric names */
+window.I18N && window.I18N.add({
+  "Threads per core": "الخيوط لكل نواة",
+  "L3 cache per core": "ذاكرة L3 لكل نواة",
+  "Watts per boost GHz": "واط لكل جيجاهرتز من التردد الأقصى",
+  "Boost over base": "الفرق بين الأقصى والأساسي",
+  "Benchmark score per watt": "درجة الاختبار لكل واط",
+  "VRAM per # W": "VRAM لكل # واط"
+});
