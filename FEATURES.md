@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 661 live · 🚧 46 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 662 live · 🚧 45 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -878,7 +878,7 @@ _Static site: server-side items don't apply yet; client-side items are listed._
 - ⏳ Fallback System
 - ✅ Availability Monitoring
 - ✅ Automated Testing
-- 🚧 Unit Testing
+- ✅ Unit Testing
 - ⏳ Integration Testing
 - ⏳ End-to-End Testing
 - ⏳ Compatibility Testing

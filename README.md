@@ -66,3 +66,12 @@ npx serve .
 - Automated benchmark refresh pipeline
 - Motherboard/RAM/PSU/case catalogs with full build compatibility
 - Build sharing, user accounts, marketplace
+
+## Tests
+
+    node scripts/run-tests.mjs
+
+Runs every `scripts/test-*.mjs` file and prints one line per file: the sign-in
+error mapping, the Turnstile wiring, and the bottleneck engine invariants
+(bounded percentages, known limiters, the card and resolution monotonicity the
+model states, PSU sizing). No network, no browser, no production calls.
