@@ -293,7 +293,7 @@
     d.appendChild(el("p", "muted", why));
     d.appendChild(el("p", "muted", "Confidence: " + bandLabel(b)));
     d.appendChild(factP(pts + "/100"));
-    if (ded > 0) { d.appendChild(el("p", "muted", "Points taken off for how current the source is")); d.appendChild(factP("-" + ded)); }
+    if (ded > 0) { d.appendChild(el("p", "muted", "Points taken off for estimation steps and source age")); d.appendChild(factP("-" + ded)); }
     return d;
   }
 
