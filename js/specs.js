@@ -174,7 +174,19 @@
       tr.appendChild(el("td", null, r[3]));
       t.appendChild(tr);
     });
-    var w = el("div", "lab-scroll"); w.appendChild(t); P.appendChild(w);
+    var wide = el("div", "dist-wide"), w = el("div", "lab-scroll"); w.appendChild(t); wide.appendChild(w); P.appendChild(wide);
+    // Four columns do not fit a phone, so narrow screens get one card per check.
+    var narrow = el("div", "dist-narrow");
+    rows.forEach(function (r) {
+      var card = el("div", "warn " + (r[3] === "Fits" ? "ok" : r[3] === "Not recorded" ? "info" : "bad"));
+      card.appendChild(el("p", null, r[0]));
+      var f = el("p", "muted");
+      f.appendChild(el("span", "ltr", r[1] + " \u00b7 " + r[2]));
+      card.appendChild(f);
+      card.appendChild(el("p", null, r[3]));
+      narrow.appendChild(card);
+    });
+    P.appendChild(narrow);
     P.appendChild(ui.note("Lengths, heights and accepted form factors come from the case entries in the catalog. Where a case does not record a limit, the verdict says not recorded instead of guessing."));
 
     var A = ui.panel("Every case in the catalog", "accepted form factors and the limits that are recorded");
@@ -193,7 +205,21 @@
       });
       t2.appendChild(tr);
     });
-    var w2 = el("div", "lab-scroll"); w2.appendChild(t2); A.appendChild(w2);
+    var wide2 = el("div", "dist-wide"), w2 = el("div", "lab-scroll"); w2.appendChild(t2); wide2.appendChild(w2); A.appendChild(wide2);
+    var narrow2 = el("div", "dist-narrow");
+    BCP.cases.items.forEach(function (c) {
+      var card = el("div", "warn info");
+      card.appendChild(el("p", null, c.name));
+      var f = el("p", "muted");
+      f.appendChild(el("span", "ltr", (c.fits || []).join(", ")));
+      card.appendChild(f);
+      var lim = [c.maxGpuLengthMM, c.maxCoolerHeightMM, c.maxRadiatorMM].map(function (v) { return v ? v + " mm" : "not recorded"; }).join(" \u00b7 ");
+      var l = el("p", "muted");
+      l.appendChild(el("span", "ltr", lim));
+      card.appendChild(l);
+      narrow2.appendChild(card);
+    });
+    A.appendChild(narrow2);
   }
 
   // ---------- normalized specs ----------
