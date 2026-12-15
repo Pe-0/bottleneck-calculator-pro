@@ -172,6 +172,8 @@
       ]);
       chart(CH, sel.series, "Weekly floor price, US stores. Hover a point for its week.");
       if (sel.weeks <= 1) CH.appendChild(ui.note("The feed holds one week for this part, so the panel shows this week, last week's close and the week low and high. There is no line to draw until a second week lands."));
+      var srec = (PL[st.cat] || {})[sel.id] || {};
+      if (srec.products_tracked > 1) CH.appendChild(ui.note("The feed grouped " + srec.products_tracked + " retail products under this entry, so the line is the floor across that group rather than the price of one exact model."));
 
       var row2 = el("div", "cmp-controls"); host.appendChild(row2);
       row2.appendChild(ui.field("Part", ui.select(rows.map(function (r) { return [r.id, r.name]; }), sel.id, function (v) { st.part = v; ui.set("ph.cat", st); draw(); })));
@@ -413,7 +415,7 @@
         .sort(function (a, b) { return a.now - b.now; });
       if (!rows.length) { host.appendChild(ui.note("No priced part matches that filter in this category.")); return; }
       var t = el("table", "cmp-table lab-table"), h = el("tr");
-      ["Part", "Now", "Week low", "Lowest of the run", "Cheapest at", "Shops", ""].forEach(function (x) { h.appendChild(el("th", null, x)); });
+      ["Part", "Now", "Week low", "Lowest of the run", "Cheapest at", "Products behind it", ""].forEach(function (x) { h.appendChild(el("th", null, x)); });
       t.appendChild(h);
       rows.forEach(function (r) {
         var rec = priced[r.id] || {};
@@ -424,7 +426,7 @@
         var c2 = el("td"); c2.appendChild(el("span", "ltr", ui.usd(r.low))); tr.appendChild(c2);
         var c3 = el("td"); c3.appendChild(el("span", "ltr", runLow == null ? "-" : ui.usd(runLow))); tr.appendChild(c3);
         tr.appendChild(el("td", null, r.store || "-"));
-        var c5 = el("td"); c5.appendChild(el("span", "ltr", String(rec.shops_in_stock_end == null ? "-" : rec.shops_in_stock_end))); tr.appendChild(c5);
+        var c5 = el("td"); c5.appendChild(el("span", "ltr", String(rec.products_tracked == null ? "-" : rec.products_tracked))); tr.appendChild(c5);
         var c6 = el("td", "mk-link"), u = linkFor(st.cat, rec);
         if (u) { var a = el("a", null, "All store prices"); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; c6.appendChild(a); }
         tr.appendChild(c6);
@@ -437,7 +439,8 @@
         ["Dearest", ui.usd(rows[rows.length - 1].now)],
         ["Week", PL.meta.week]
       ]);
-      host.appendChild(ui.note("Prices are the weekly floor for the week in the header, not live quotes. Cheapest at is the store where the feed found the lowest in-stock price for that part. The feed publishes one floor price per part rather than a price for every store, so a full per-store comparison cannot be built from it; the link opens the feed's own product page where it has one."));
+      host.appendChild(ui.note("Prices are the weekly floor for the week in the header, not live quotes. Cheapest at is the store where the feed found the lowest in-stock price. The feed publishes one floor price per entry rather than a price for every store, so a full per-store comparison cannot be built from it; the link opens the feed's own product page where it has one."));
+      host.appendChild(ui.note("Products behind it is how many retail products the feed grouped under that entry. Where the number is above one, the price is the floor across that group, not the price of one exact model. Graphics cards carry a median of about thirty products per entry, so read their prices as a class floor."));
     }
     draw();
   }

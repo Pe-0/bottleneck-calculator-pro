@@ -1561,3 +1561,9 @@ window.I18N && window.I18N.add({
   "A section that hits an error shows its own panel with a Try again button instead of leaving the page blank.": "أي قسم يحصل فيه خطأ بيعرض لوحة خاصة بيه فيها زرار حاول تاني بدل ما الصفحة تفضل فاضية.",
   "The self-check reads what the page loaded. A missing layer means its data file did not load, which is a deploy or network problem rather than a saved-data problem.": "الفحص الذاتي بيقرأ اللي الصفحة حمّلته. طبقة ناقصة معناها إن ملف بياناتها محمّلش، وده مشكلة نشر أو شبكة مش مشكلة بيانات محفوظة."
 });
+
+window.I18N && window.I18N.add({
+  "Products behind it": "منتجات ورا الرقم ده",
+  "Products behind it is how many retail products the feed grouped under that entry. Where the number is above one, the price is the floor across that group, not the price of one exact model. Graphics cards carry a median of about thirty products per entry, so read their prices as a class floor.": "خانة منتجات ورا الرقم ده بتقول التغذية جمعت كام منتج تجزئة تحت المدخل ده. لما الرقم يبقى أكبر من واحد، السعر هو أقل سعر في المجموعة دي، مش سعر موديل واحد بالظبط. كروت الشاشة عندها وسيط حوالي تلاتين منتج لكل مدخل، فاقرا أسعارها كأقل سعر للفئة.",
+  "Prices are the weekly floor for the week in the header, not live quotes. Cheapest at is the store where the feed found the lowest in-stock price. The feed publishes one floor price per entry rather than a price for every store, so a full per-store comparison cannot be built from it; the link opens the feed's own product page where it has one.": "الأسعار هي أقل سعر في الأسبوع اللي في العنوان، مش عروض لحظية. أرخص عند هو المتجر اللي التغذية لقت فيه أقل سعر متوفر. التغذية بتنشر أقل سعر واحد لكل مدخل مش سعر لكل متجر، فمينفعش نبني مقارنة كاملة بين المتاجر منها؛ واللينك بيفتح صفحة المنتج في التغذية نفسها لو موجودة."
+});
