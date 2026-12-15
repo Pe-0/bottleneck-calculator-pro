@@ -1322,3 +1322,8 @@ window.I18N && window.I18N.add({
   "Watch a part on the Alerts tab and it is judged against this build here.": "راقب أي قطعة من تبويب التنبيهات وهتتقارن بتجميعتك هنا.",
   "Fixed rules over the history this browser keeps: your saved builds, favorites, the parts you picked, your watchlist and your budget. Nothing is uploaded, and these rules do not learn your taste.": "قواعد ثابتة على التاريخ المحفوظ في المتصفح ده: تجميعاتك المحفوظة، مفضلتك، القطع اللي اخترتها، قائمة مراقبتك وميزانيتك. مفيش أي حاجة بتترفع، والقواعد دي مش بتتعلم ذوقك."
 });
+
+/* Interactive chart readout */
+window.I18N && window.I18N.add({
+  "Hover or focus a bar to read its numbers, click to pin it.": "مرّر الماوس على العمود أو وقف عليه بالكيبورد تشوف أرقامه، واضغط عليه لتثبيته."
+});

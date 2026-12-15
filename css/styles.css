@@ -974,3 +974,7 @@ html.is-rtl .skip-link:focus { right: 12px; }
   .dist-wide { display: none; }
   .dist-narrow { display: block; }
 }
+
+/* Interactive chart readout */
+.ch-readout { font-size: 0.85rem; margin: 8px 0 0; min-height: 1.2em; }
+.ch-readout:empty { display: none; }

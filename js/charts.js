@@ -17,11 +17,50 @@
     var rh = 12 * series.length + 14, W = 760, H = rows.length * rh + 40, s = svgEl(W, H), mx = 1;
     rows.forEach(function (r) { r.vals.forEach(function (v) { mx = Math.max(mx, v); }); });
     series.forEach(function (se, i) { add(s, "rect", { x: 220 + i * 150, y: 6, width: 12, height: 12, rx: 3, fill: se.color }); add(s, "text", { x: 238 + i * 150, y: 16, fill: "#5b5380", "font-size": 12 }, se.name); });
+
+    // Interactive readout: hover, focus or click a bar and the exact numbers
+    // appear under the chart; a click pins the row so it stays while you look.
+    var readout = el("p", "muted ch-readout");
+    readout.setAttribute("aria-live", "polite");
+    var HINT = "Hover or focus a bar to read its numbers, click to pin it.";
+    var pinned = null, rects = [];
+
+    function line(r) {
+      readout.innerHTML = "";
+      readout.appendChild(el("span", "ltr", r.label + ": " + r.vals.map(function (v, j) {
+        return series[j].name + " " + Math.round(v) + unit;
+      }).join(" \u00b7 ")));
+    }
+    function paint() {
+      rects.forEach(function (o) {
+        o.el.setAttribute("opacity", pinned == null || o.ri === pinned ? "1" : "0.35");
+        o.el.setAttribute("aria-pressed", o.ri === pinned ? "true" : "false");
+      });
+    }
+    function rest() { if (pinned == null) { readout.textContent = HINT; } else { line(rows[pinned]); } }
+
     rows.forEach(function (r, i) {
       var y = 30 + i * rh; add(s, "text", { x: 210, y: y + 9 + (series.length - 1) * 6, fill: "#2d2350", "font-size": 13, "text-anchor": "end" }, r.label);
-      r.vals.forEach(function (v, j) { var w = Math.max(2, v / mx * 420); var rc = add(s, "rect", { x: 220, y: y + j * 12, width: w, height: 10, rx: 3, fill: series[j].color }); var ti = document.createElementNS(NS, "title"); ti.textContent = r.label + ": " + Math.round(v) + unit; rc.appendChild(ti); rc.style.cursor = "pointer"; rc.addEventListener("pointerenter", function () { this.setAttribute("stroke", "#fff"); this.setAttribute("stroke-width", "1.5"); }); rc.addEventListener("pointerleave", function () { this.removeAttribute("stroke"); this.removeAttribute("stroke-width"); }); add(s, "text", { x: 226 + w, y: y + j * 12 + 9, fill: "#5b5380", "font-size": 11 }, Math.round(v) + unit); });
+      r.vals.forEach(function (v, j) {
+        var w = Math.max(2, v / mx * 420);
+        var rc = add(s, "rect", { x: 220, y: y + j * 12, width: w, height: 10, rx: 3, fill: series[j].color, tabindex: 0, role: "button" });
+        rc.setAttribute("aria-label", r.label + ": " + series[j].name + " " + Math.round(v) + unit);
+        rc.style.cursor = "pointer";
+        rects.push({ el: rc, ri: i });
+        rc.addEventListener("pointerenter", function () { this.setAttribute("stroke", "#fff"); this.setAttribute("stroke-width", "1.5"); line(r); });
+        rc.addEventListener("pointerleave", function () { this.removeAttribute("stroke"); this.removeAttribute("stroke-width"); rest(); });
+        rc.addEventListener("focus", function () { line(r); });
+        rc.addEventListener("blur", rest);
+        rc.addEventListener("click", function () { pinned = pinned === i ? null : i; paint(); rest(); });
+        rc.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pinned = pinned === i ? null : i; paint(); rest(); }
+        });
+        add(s, "text", { x: 226 + w, y: y + j * 12 + 9, fill: "#5b5380", "font-size": 11 }, Math.round(v) + unit);
+      });
     });
     var wrap = el("div", "lab-scroll"); wrap.appendChild(s); P.appendChild(wrap);
+    rest();
+    P.appendChild(readout);
   }
   function fps(sel, cpu, gpu, res) { return BCP.games.items.map(function (g) { return eng.gameFps(g, cb(cpu).gaming, gsc(gpu), res, sel.workload, gpu.vramGB); }); }
   function sec(box, t, sub) { var P = ui.panel(t, sub); box.appendChild(P); return P; }
