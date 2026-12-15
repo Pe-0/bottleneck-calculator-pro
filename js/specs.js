@@ -144,6 +144,86 @@
   }
   function cur() { return BCP.getSelection(); }
 
+  // ---------- normalized specs ----------
+  // One unit per field across the whole catalog, how much of it actually
+  // carries each field, the ratios that follow from the listed numbers, and
+  // what is simply not listed for the current parts. No value is invented:
+  // every cell comes from a catalog field or is arithmetic on those fields.
+  function normTab(box) {
+    var sel = cur();
+    var FIELDS = [
+      ["Boost clock", "GHz", "boostGHz", BCP.cpus.items],
+      ["Base clock", "GHz", "baseGHz", BCP.cpus.items],
+      ["Cores", "count", "cores", BCP.cpus.items],
+      ["Threads", "count", "threads", BCP.cpus.items],
+      ["L3 cache", "MB", "l3MB", BCP.cpus.items],
+      ["CPU board power", "W", "tdpW", BCP.cpus.items],
+      ["VRAM", "GB", "vramGB", BCP.gpus.items],
+      ["GPU board power", "W", "tdpW", BCP.gpus.items],
+      ["Card length", "mm", "lengthMM", BCP.gpus.items],
+      ["Launch year", "year", "launchYear", BCP.cpus.items.concat(BCP.gpus.items)]
+    ];
+    var P = ui.panel("Normalized specification fields", "one unit per field, and how much of the catalog carries it");
+    box.appendChild(P);
+    var t = el("table", "cmp-table lab-table"), h = el("tr");
+    ["Field", "Unit", "Parts with it", "Coverage"].forEach(function (x) { h.appendChild(el("th", null, x)); });
+    t.appendChild(h);
+    FIELDS.forEach(function (f) {
+      var have = f[3].filter(function (x) { return x[f[2]] != null; }).length, tot = f[3].length;
+      var tr = el("tr");
+      tr.appendChild(el("th", null, f[0]));
+      tr.appendChild(el("td", null, f[1]));
+      var c1 = el("td"); c1.appendChild(el("span", "ltr", have + " / " + tot)); tr.appendChild(c1);
+      var c2 = el("td"); c2.appendChild(el("span", "ltr", Math.round(have / tot * 100) + "%")); tr.appendChild(c2);
+      t.appendChild(tr);
+    });
+    var wrap = el("div", "lab-scroll"); wrap.appendChild(t); P.appendChild(wrap);
+    P.appendChild(ui.note("Every field is stored in one unit across the catalog, so a number from one brand means the same thing as the same number from another. Coverage is how many catalog parts carry the field at all; a gap means the field is unknown for that part, not zero."));
+
+    var c = sel.cpu, g = sel.gpu, D = ui.panel("Derived comparisons", "computed from the listed fields, not measured");
+    box.appendChild(D);
+    var dt = el("table", "cmp-table lab-table"), dh = el("tr");
+    ["Part", "Metric", "Value"].forEach(function (x) { dh.appendChild(el("th", null, x)); });
+    dt.appendChild(dh);
+    function row(part, metric, value) {
+      var tr = el("tr");
+      tr.appendChild(el("th", null, part));
+      tr.appendChild(el("td", null, metric));
+      var td = el("td"); td.appendChild(el("span", "ltr", value)); tr.appendChild(td);
+      dt.appendChild(tr);
+    }
+    if (c) {
+      if (c.cores && c.threads) row(c.name, "Threads per core", (c.threads / c.cores).toFixed(1));
+      if (c.cores && c.l3MB) row(c.name, "L3 cache per core", (c.l3MB / c.cores).toFixed(1) + " MB");
+      if (c.boostGHz && c.tdpW) row(c.name, "Watts per boost GHz", (c.tdpW / c.boostGHz).toFixed(1) + " W/GHz");
+      if (c.boostGHz && c.baseGHz) row(c.name, "Boost over base", (c.boostGHz - c.baseGHz).toFixed(2) + " GHz");
+    }
+    if (g) {
+      var gs = BCP.benchmarks.gpu[g.id];
+      if (gs && g.tdpW) row(g.name, "Benchmark score per watt", (gs / g.tdpW * 100).toFixed(1) + " per 100 W");
+      if (g.vramGB && g.tdpW) row(g.name, "VRAM per 100 W", (g.vramGB / g.tdpW * 100).toFixed(1) + " GB");
+      if (g.lengthMM) row(g.name, "Card length", g.lengthMM + " mm");
+    }
+    if (dt.querySelectorAll("tr").length > 1) { var dw = el("div", "lab-scroll"); dw.appendChild(dt); D.appendChild(dw); }
+    else D.appendChild(ui.note("Pick a processor or a graphics card in the calculator to see the ratios for it."));
+    D.appendChild(ui.note("Ratios are arithmetic on the listed fields: threads divided by cores, power divided by clock, benchmark score divided by board power. They are a consistent way to compare parts, not measurements of your own machine."));
+
+    var M = ui.panel("Missing specifications", "what the catalog does not list for the current parts");
+    box.appendChild(M);
+    var missing = [];
+    if (c) [["Boost clock", c.boostGHz], ["Base clock", c.baseGHz], ["Cores", c.cores], ["Threads", c.threads], ["L3 cache", c.l3MB], ["Board power", c.tdpW]].forEach(function (f) { if (f[1] == null) missing.push(c.name + " - " + f[0]); });
+    if (g) [["VRAM", g.vramGB], ["Board power", g.tdpW], ["Card length", g.lengthMM]].forEach(function (f) { if (f[1] == null) missing.push(g.name + " - " + f[0]); });
+    if (missing.length) {
+      var ml = el("div", "chk-list");
+      missing.forEach(function (m) { var d = el("div", "warn info"); d.appendChild(el("p", null, m)); ml.appendChild(d); });
+      M.appendChild(ml);
+      M.appendChild(ui.note("These are blank in the catalog for the selected parts, so any figure that depends on them is estimated rather than listed."));
+    } else {
+      M.appendChild(ui.note("Every normalized field is listed for the current processor and graphics card."));
+    }
+  }
+
+
   BCP.addHub({
     key: "specs", label: "Spec sheets", before: "dash", title: "Spec sheets.",
     intro: "Derived specs for CPUs, GPUs, memory and power supplies: integrated graphics, PCIe, video memory type, upscaling, ray tracing, power connectors and memory profiles.",
@@ -151,7 +231,8 @@
       { id: "cpu", label: "CPUs", render: function (b) { sheet(b, "CPU", "integrated graphics, PCIe and memory support", BCP.cpus.items, CPU_COLS, cur().cpu && cur().cpu.id); } },
       { id: "gpu", label: "GPUs", render: function (b) { sheet(b, "GPU", "memory type, PCIe, upscaling and ray tracing", BCP.gpus.items, GPU_COLS, cur().gpu && cur().gpu.id); } },
       { id: "mem", label: "Memory", render: function (b) { sheet(b, "Memory", "speed, profiles and platform fit", BCP.memoryKits.items, MEM_COLS, cur().ram && cur().ram.id); } },
-      { id: "psu", label: "Power supplies", render: function (b) { sheet(b, "Power supply", "ATX version and connectors", BCP.psus.items, PSU_COLS, cur().psu && cur().psu.id); } }
+      { id: "psu", label: "Power supplies", render: function (b) { sheet(b, "Power supply", "ATX version and connectors", BCP.psus.items, PSU_COLS, cur().psu && cur().psu.id); } },
+      { id: "norm", label: "Normalized", render: normTab }
     ]
   });
   BCP.specs = { cpuIgpu: cpuIgpu, cpuPcie: cpuPcie, vramType: vramType, gpuPcie: gpuPcie, upscale: upscale, rt: rt };

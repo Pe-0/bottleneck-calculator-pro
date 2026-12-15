@@ -1327,3 +1327,26 @@ window.I18N && window.I18N.add({
 window.I18N && window.I18N.add({
   "Hover or focus a bar to read its numbers, click to pin it.": "مرّر الماوس على العمود أو وقف عليه بالكيبورد تشوف أرقامه، واضغط عليه لتثبيته."
 });
+
+/* Normalized specs */
+window.I18N && window.I18N.add({
+  "Normalized": "موحّد",
+  "Normalized specification fields": "حقول المواصفات الموحّدة",
+  "one unit per field, and how much of the catalog carries it": "وحدة واحدة لكل حقل، ونسبة القطع اللي فيها الحقل ده",
+  "Field": "الحقل",
+  "Unit": "الوحدة",
+  "Parts with it": "عدد القطع",
+  "Coverage": "التغطية",
+  "Every field is stored in one unit across the catalog, so a number from one brand means the same thing as the same number from another. Coverage is how many catalog parts carry the field at all; a gap means the field is unknown for that part, not zero.": "كل حقل مخزّن بوحدة واحدة على مستوى القائمة، فالرقم من ماركة معناه نفس معنى نفس الرقم من ماركة تانية. التغطية هي عدد قطع القائمة اللي فيها الحقل أصلًا؛ النقص معناه إن الحقل غير معروف للقطعة دي، مش صفر.",
+  "Derived comparisons": "مقارنات مشتقة",
+  "computed from the listed fields, not measured": "محسوبة من الحقول المذكورة، مش قياسات",
+  "Metric": "المقياس",
+  "Value": "القيمة",
+  "Part": "القطعة",
+  "Pick a processor or a graphics card in the calculator to see the ratios for it.": "اختار معالج أو كرت شاشة في الحاسبة علشان تشوف النسب بتاعته.",
+  "Ratios are arithmetic on the listed fields: threads divided by cores, power divided by clock, benchmark score divided by board power. They are a consistent way to compare parts, not measurements of your own machine.": "النسب عملية حسابية على الحقول المذكورة: الخيوط على الأنوية، الطاقة على التردد، درجة الاختبار على استهلاك الكرت. دي طريقة ثابتة لمقارنة القطع، مش قياسات لجهازك.",
+  "Missing specifications": "مواصفات ناقصة",
+  "what the catalog does not list for the current parts": "اللي القائمة مش ذاكراه للقطع الحالية",
+  "These are blank in the catalog for the selected parts, so any figure that depends on them is estimated rather than listed.": "الحقول دي فاضية في القائمة للقطع المختارة، فأي رقم يعتمد عليها بيكون تقدير مش بيانات مسجلة.",
+  "Every normalized field is listed for the current processor and graphics card.": "كل الحقول الموحّدة مسجلة للمعالج وكرت الشاشة الحاليين."
+});
