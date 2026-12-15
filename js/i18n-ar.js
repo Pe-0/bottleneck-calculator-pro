@@ -1360,3 +1360,34 @@ window.I18N && window.I18N.add({
   "Card length": "طول الكرت",
   "In the catalog": "في القائمة"
 });
+
+/* Case fit and fan power */
+window.I18N && window.I18N.add({
+  "Case fit": "توافق العلبة",
+  "Case and board fit": "توافق العلبة واللوحة",
+  "what the selected case accepts, and what the current build needs": "العلبة المختارة بتستقبل إيه، والتجميعة الحالية محتاجة إيه",
+  "What": "البند",
+  "This build": "التجميعة",
+  "Case limit": "حد العلبة",
+  "Verdict": "النتيجة",
+  "Fits": "يدخل",
+  "Does not fit": "مش داخل",
+  "Too long": "أطول من اللازم",
+  "Too tall": "أعلى من اللازم",
+  "Not recorded": "غير مسجّل",
+  "Motherboard form factor": "مقاس اللوحة",
+  "Graphics card length": "طول كرت الشاشة",
+  "Cooler height": "ارتفاع المبرد",
+  "Every case in the catalog": "كل العلب في القائمة",
+  "accepted form factors and the limits that are recorded": "المقاسات المقبولة والحدود المسجلة",
+  "Case": "العلبة",
+  "Accepts": "بتستقبل",
+  "Max GPU": "أقصى كرت",
+  "Max cooler": "أقصى مبرد",
+  "Max radiator": "أقصى رادياتير",
+  "Lengths, heights and accepted form factors come from the case entries in the catalog. Where a case does not record a limit, the verdict says not recorded instead of guessing.": "الأطوال والارتفاعات والمقاسات المقبولة جايه من بيانات العلب في القائمة. وأي حد مش مسجّل للعلبة، النتيجة بتقول غير مسجّل بدل ما تخمّن.",
+  "Pick a case in the calculator first.": "اختار علبة في الحاسبة الأول.",
+  "The fit check compares the current build against the case limits.": "فحص التوافق بيقارن التجميعة الحالية بحدود العلبة.",
+  "Case fans (assumed #)": "مراوح العلبة (بافتراض #)",
+  "~#W per fan at full speed; the catalog does not record fan counts per case": "~# واط لكل مروحة على أقصى سرعة؛ القائمة مش مسجلة عدد المراوح لكل علبة"
+});

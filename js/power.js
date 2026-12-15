@@ -19,7 +19,9 @@
     ssdNvme: 8,
     ssdSata: 4,
     coolerAir: 6,      // 1-2 fans
-    coolerAio: 14      // pump + 2-3 radiator fans
+    coolerAio: 14,     // pump + 2-3 radiator fans
+    caseFans: 2,       // the catalog does not record fan counts per case
+    caseFanW: 1.5      // a 120/140 mm case fan at full speed
   };
 
   function breakdown(sel) {
@@ -32,7 +34,8 @@
     var ssdW = sel.storage ? (sel.storage.interface === "SATA" ? FIXED.ssdSata : FIXED.ssdNvme) : FIXED.ssdNvme;
     rows.push({ name: sel.storage ? sel.storage.name : "Storage (assumed NVMe)", tag: "SSD", w: ssdW, note: sel.storage && sel.storage.interface === "SATA" ? "SATA drive" : "NVMe under load" });
     var coolW = sel.cooler && sel.cooler.type === "AIO" ? FIXED.coolerAio : FIXED.coolerAir;
-    rows.push({ name: sel.cooler ? sel.cooler.name : "Cooling (assumed air)", tag: "cooling", w: coolW, note: sel.cooler && sel.cooler.type === "AIO" ? "pump + radiator fans" : "1-2 case/CPU fans" });
+    rows.push({ name: sel.cooler ? sel.cooler.name : "Cooling (assumed air)", tag: "cooling", w: coolW, note: sel.cooler && sel.cooler.type === "AIO" ? "pump + radiator fans" : "1-2 CPU cooler fans" });
+    rows.push({ name: "Case fans (assumed " + FIXED.caseFans + ")", tag: "fans", w: FIXED.caseFans * FIXED.caseFanW, note: "~" + FIXED.caseFanW + "W per fan at full speed; the catalog does not record fan counts per case" });
     return rows;
   }
 

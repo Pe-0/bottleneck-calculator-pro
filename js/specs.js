@@ -144,6 +144,58 @@
   }
   function cur() { return BCP.getSelection(); }
 
+  // ---------- case and board fit ----------
+  // Reads only what the case entries actually record: accepted form factors,
+  // maximum card length, cooler height and radiator size. A limit the catalog
+  // does not record is shown as not recorded, never guessed.
+  function fitTab(box) {
+    var sel = cur(), cs = sel.case_, mb = sel.mobo, g = sel.gpu, cool = sel.cooler;
+    var P = ui.panel("Case and board fit", "what the selected case accepts, and what the current build needs");
+    box.appendChild(P);
+    if (!cs) {
+      ui.empty(P, "Pick a case in the calculator first.", "The fit check compares the current build against the case limits.", "Open the calculator", function () {
+        document.querySelector('.tab-btn[data-view="calc"]').click();
+      });
+      return;
+    }
+    function verdict(ok, bad) { return ok === null ? "Not recorded" : ok ? "Fits" : bad; }
+    var rows = [];
+    if (mb) rows.push(["Motherboard form factor", mb.formFactor, cs.fits.join(", "), cs.fits.indexOf(mb.formFactor) >= 0 ? "Fits" : "Does not fit"]);
+    if (g) rows.push(["Graphics card length", g.lengthMM ? g.lengthMM + " mm" : "not recorded", cs.maxGpuLengthMM ? cs.maxGpuLengthMM + " mm" : "not recorded", verdict(g.lengthMM && cs.maxGpuLengthMM ? g.lengthMM <= cs.maxGpuLengthMM : null, "Too long")]);
+    if (cool) rows.push(["Cooler height", cool.heightMM ? cool.heightMM + " mm" : "not recorded", cs.maxCoolerHeightMM ? cs.maxCoolerHeightMM + " mm" : "not recorded", verdict(cool.heightMM && cs.maxCoolerHeightMM ? cool.heightMM <= cs.maxCoolerHeightMM : null, "Too tall")]);
+    var t = el("table", "cmp-table lab-table"), h = el("tr");
+    ["What", "This build", "Case limit", "Verdict"].forEach(function (x) { h.appendChild(el("th", null, x)); });
+    t.appendChild(h);
+    rows.forEach(function (r) {
+      var tr = el("tr");
+      tr.appendChild(el("th", null, r[0]));
+      var a = el("td"); a.appendChild(el("span", "ltr", r[1])); tr.appendChild(a);
+      var b = el("td"); b.appendChild(el("span", "ltr", r[2])); tr.appendChild(b);
+      tr.appendChild(el("td", null, r[3]));
+      t.appendChild(tr);
+    });
+    var w = el("div", "lab-scroll"); w.appendChild(t); P.appendChild(w);
+    P.appendChild(ui.note("Lengths, heights and accepted form factors come from the case entries in the catalog. Where a case does not record a limit, the verdict says not recorded instead of guessing."));
+
+    var A = ui.panel("Every case in the catalog", "accepted form factors and the limits that are recorded");
+    box.appendChild(A);
+    var t2 = el("table", "cmp-table lab-table"), h2 = el("tr");
+    ["Case", "Accepts", "Max GPU", "Max cooler", "Max radiator"].forEach(function (x) { h2.appendChild(el("th", null, x)); });
+    t2.appendChild(h2);
+    BCP.cases.items.forEach(function (c) {
+      var tr = el("tr");
+      tr.appendChild(el("th", null, c.name));
+      var f = el("td"); f.appendChild(el("span", "ltr", (c.fits || []).join(", "))); tr.appendChild(f);
+      [c.maxGpuLengthMM, c.maxCoolerHeightMM, c.maxRadiatorMM].forEach(function (v) {
+        var td = el("td");
+        if (v) td.appendChild(el("span", "ltr", v + " mm")); else td.textContent = "not recorded";
+        tr.appendChild(td);
+      });
+      t2.appendChild(tr);
+    });
+    var w2 = el("div", "lab-scroll"); w2.appendChild(t2); A.appendChild(w2);
+  }
+
   // ---------- normalized specs ----------
   // One unit per field across the whole catalog, how much of it actually
   // carries each field, the ratios that follow from the listed numbers, and
@@ -230,7 +282,8 @@
       { id: "gpu", label: "GPUs", render: function (b) { sheet(b, "GPU", "memory type, PCIe, upscaling and ray tracing", BCP.gpus.items, GPU_COLS, cur().gpu && cur().gpu.id); } },
       { id: "mem", label: "Memory", render: function (b) { sheet(b, "Memory", "speed, profiles and platform fit", BCP.memoryKits.items, MEM_COLS, cur().ram && cur().ram.id); } },
       { id: "psu", label: "Power supplies", render: function (b) { sheet(b, "Power supply", "ATX version and connectors", BCP.psus.items, PSU_COLS, cur().psu && cur().psu.id); } },
-      { id: "norm", label: "Normalized", render: normTab }
+      { id: "norm", label: "Normalized", render: normTab },
+      { id: "fit", label: "Case fit", render: fitTab }
     ]
   });
   BCP.specs = { cpuIgpu: cpuIgpu, cpuPcie: cpuPcie, vramType: vramType, gpuPcie: gpuPcie, upscale: upscale, rt: rt };

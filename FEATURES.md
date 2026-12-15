@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 662 live · 🚧 45 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 664 live · 🚧 43 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -141,7 +141,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ✅ RAM Power Consumption
 - ✅ Storage Power Consumption
 - ✅ Cooling Power Consumption
-- 🚧 Fan Power Consumption
+- ✅ Fan Power Consumption
 - ✅ Total System Power Consumption
 - ✅ Estimated Peak Power Consumption
 - ✅ Gaming Power Consumption
@@ -320,7 +320,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ⏳ TBW Rating
 - ⏳ DRAM Cache
 - ⏳ NAND Type
-- 🚧 Form Factor
+- ✅ Form Factor
 - 🚧 Storage Price History
 
 ### PSU Database
