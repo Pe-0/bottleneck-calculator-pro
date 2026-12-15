@@ -24,7 +24,9 @@
   // Cloudflare Turnstile (CAPTCHA). Inert until a sitekey is set here AND the same
   // widget's secret is enabled in Supabase Auth. With no sitekey the sign-in,
   // sign-up and reset flows behave exactly as before.
-  var TURNSTILE_SITEKEY = (window.BCP && window.BCP.turnstileSitekey) || "";
+  // Public site key for the "bcalc sign-in" Turnstile widget (hostnames: bcalc.mooo.com).
+  // Safe to ship: the matching secret lives only in Supabase Auth settings.
+  var TURNSTILE_SITEKEY = (window.BCP && window.BCP.turnstileSitekey) || "0x4AAAAAAGxA4N8aU4qxdv_w";
   var captchaToken = "", captchaWidget = null, captchaScript = null;
 
   function captchaOptions() {
