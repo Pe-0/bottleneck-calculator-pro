@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Owner activity — Bottleneck Calculator Pro</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <meta name="theme-color" content="#f5f3fc" />
+  <style>
+    :root {
+      --bg: #f5f3fc; --card: #ffffff; --ink: #1c1630; --muted: #6b6480;
+      --accent: #8b5cf6; --line: #e6e1f5; --soft: #f3f0fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 900px; margin: 0 auto; padding: 40px 20px 64px; }
+    h1 { font-size: 1.9rem; letter-spacing: -0.02em; margin: 0 0 6px; }
+    .sub { color: var(--muted); margin: 0 0 26px; max-width: 62ch; }
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 20px; margin-bottom: 18px;
+    }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .card { background: var(--soft); border-radius: 12px; padding: 14px 16px; }
+    .card span { display: block; font-size: 0.78rem; color: var(--muted); text-transform: none; }
+    .card strong { display: block; font-size: 1.45rem; margin-top: 6px; letter-spacing: -0.01em; }
+    .card small { display: block; color: var(--muted); font-size: 0.75rem; margin-top: 4px; }
+    .note { color: var(--muted); font-size: 0.86rem; margin: 0; }
+    .state { font-size: 1rem; margin: 0; }
+    .state a { color: var(--accent); font-weight: 600; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: middle; }
+    .signout {
+      margin-top: 16px; background: none; border: 1px solid var(--line); color: var(--muted);
+      border-radius: 10px; padding: 8px 14px; font: inherit; font-size: 0.85rem; cursor: pointer;
+    }
+    .signout:hover { border-color: var(--accent); color: var(--accent); }
+    footer { color: var(--muted); font-size: 0.8rem; margin-top: 26px; }
+    @media (max-width: 520px) { main { padding: 26px 14px 48px; } h1 { font-size: 1.5rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Owner activity</h1>
+    <p class="sub">Aggregate counts from this project's own account and gallery tables. Nothing here is measured per visit, and no address, email or per-account row is read.</p>
+
+    <div class="panel">
+      <p class="state" id="state"><span class="dot"></span>Checking your session…</p>
+      <div class="cards" id="cards" hidden></div>
+      <button class="signout" id="signout" type="button" hidden>Sign out</button>
+    </div>
+
+    <div class="panel">
+      <p class="note" id="note"></p>
+    </div>
+
+    <footer>Bottleneck Calculator Pro · owner view</footer>
+  </main>
+
+  <script type="module">
+    const SUPABASE_URL = "https://jejnmtjugnckzdhzceiq.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_UYtzt5bsvas8UH8J1ahyJQ_YMjqf3Sm";
+    const stateEl = document.getElementById("state");
+    const cardsEl = document.getElementById("cards");
+    const noteEl = document.getElementById("note");
+    const outEl = document.getElementById("signout");
+
+    function say(html) { stateEl.innerHTML = html; }
+
+    function fmt(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (isNaN(d)) return "—";
+      return d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+    }
+
+    function card(label, value, hint) {
+      const d = document.createElement("div");
+      d.className = "card";
+      const s = document.createElement("span");
+      s.textContent = label;
+      const v = document.createElement("strong");
+      v.textContent = value;
+      d.appendChild(s); d.appendChild(v);
+      if (hint) { const h = document.createElement("small"); h.textContent = hint; d.appendChild(h); }
+      return d;
+    }
+
+    noteEl.textContent = "Counts come from the project's auth table and the public gallery table, read through a database function that returns nothing unless the signed-in account is the owner. No IP addresses, no emails, no device identifiers and no per-account rows are returned. Sign-in times are the ones the auth service already records.";
+
+    try {
+      const mod = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+      const sb = mod.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const { data: sess } = await sb.auth.getSession();
+      const session = sess && sess.session;
+      if (!session) {
+        say('Not signed in. <a href="./">Sign in on the main site</a> with the owner account, then open this page again.');
+      } else {
+        const { data, error } = await sb.rpc("owner_activity");
+        if (error) {
+          say("The owner view is not available right now: " + error.message);
+        } else if (!data || Object.keys(data).length === 0) {
+          say('This page is for the site owner. The signed-in account (' + session.user.email + ') is not it.');
+          outEl.hidden = false;
+        } else {
+          say('<span class="dot"></span>Signed in as ' + session.user.email);
+          cardsEl.hidden = false;
+          cardsEl.appendChild(card("Accounts", String(data.accounts_total ?? "—"), "all-time sign-ups"));
+          cardsEl.appendChild(card("Confirmed", String(data.accounts_confirmed ?? "—"), "email confirmed"));
+          cardsEl.appendChild(card("New, 7 days", String(data.new_7d ?? "—")));
+          cardsEl.appendChild(card("New, 30 days", String(data.new_30d ?? "—")));
+          cardsEl.appendChild(card("Signed in, 7 days", String(data.signed_in_7d ?? "—")));
+          cardsEl.appendChild(card("Last sign-in", fmt(data.last_sign_in_at)));
+          cardsEl.appendChild(card("Published builds", String(data.published_builds ?? "—"), "in the community gallery"));
+          cardsEl.appendChild(card("Newest published", fmt(data.newest_published_at)));
+          outEl.hidden = false;
+        }
+      }
+      outEl.addEventListener("click", async () => {
+        await sb.auth.signOut();
+        location.reload();
+      });
+    } catch (e) {
+      say("Could not load the account service. Check your connection and reload.");
+    }
+  </script>
+</body>
+</html>
