@@ -112,8 +112,9 @@
   }
 
   // ---------- 6. flagship builds ----------
-  // Six fixed jobs, each with a budget ceiling. For every one the engine assembles
-  // its best-scoring build inside that ceiling; nothing here is hand-picked.
+  // Six fixed jobs, each with a price ceiling. For every one the engine assembles
+  // its top-scoring build inside that ceiling, plus the cheapest build that keeps
+  // within 10% of that score. Nothing here is hand-picked or sponsored.
   var FLAG = [
     ["g4k", "4K gaming flagship", 6000, "gaming", "p2160", "The heaviest gaming target in the catalog: the most frames at 4K, price second."],
     ["g1440", "High-refresh 1440p flagship", 3500, "gaming", "p1440", "Aimed at high refresh rates at 1440p rather than 4K detail."],
@@ -145,16 +146,27 @@
     return L;
   }
 
+  // The engine's pick for one job, plus the cheapest build that holds within 10% of it.
+  function pickFor(F) {
+    var list = cands(F[2], F[3], F[4], 0);
+    if (!list.length) return null;
+    var top = rank(list, "perf", F[3])[0];
+    var near = list.filter(function (b) { return b.score >= top.score * 0.9 && b.total < top.total * 0.95; });
+    near.sort(function (a, b) { return a.total - b.total; });
+    return { top: top, value: near[0] || null };
+  }
+
+  function loadBtn(b, res, wl) {
+    var bt = el("button", "hb-btn ghost", "Load in Calculator"); bt.type = "button";
+    bt.addEventListener("click", function () { load(b, res, wl); });
+    return bt;
+  }
+
   function flagCard(box, F) {
-    var wl = wlOf(F[3]), res = F[4];
-    var list = cands(F[2], F[3], res, 0);
-    if (!list.length) {
-      var e = ui.panel(F[1], "up to " + ui.usd(F[2]));
-      e.appendChild(ui.note("No catalog build fits this ceiling. Try Recommended builds with a different budget."));
-      box.appendChild(e); return;
-    }
-    var b = rank(list, "perf", F[3])[0], h = eng.buildHealth(selOf(b, res, wl)), hs = h ? h.score : 0;
+    var wl = wlOf(F[3]), res = F[4], pk = pickFor(F);
     var P = ui.panel(F[1], "up to " + ui.usd(F[2]));
+    if (!pk) { P.appendChild(ui.note("No catalog build fits this ceiling. Try Recommended builds with a different budget.")); box.appendChild(P); return; }
+    var b = pk.top, h = eng.buildHealth(selOf(b, res, wl)), hs = h ? h.score : 0;
     P.appendChild(el("p", null, F[5]));
     P.appendChild(el("h3", "an-sub", b.cpu.name + " + " + b.gpu.name + " - " + ui.usd(b.total)));
     P.appendChild(el("p", "muted", [b.mobo.name, b.ram.name, b.storage.name, b.psu.name, b.cooler.name].join(", ") + "."));
@@ -176,24 +188,43 @@
     upLines(b).forEach(function (ln) { u.appendChild(el("p", "muted", ln)); });
     ul.appendChild(u);
     P.appendChild(ul);
-    var bt = el("button", "hb-btn ghost", "Load in Calculator"); bt.type = "button";
-    bt.addEventListener("click", function () { load(b, res, wl); });
-    P.appendChild(bt);
+    P.appendChild(loadBtn(b, res, wl));
+    if (b.total < F[2] * 0.8) P.appendChild(ui.note("This is " + ui.usd(F[2] - b.total) + " under the ceiling because nothing in the catalog scores higher for this job. The ceiling is headroom here, not a spending target."));
+    P.appendChild(el("h3", "an-sub", "Best value under the same ceiling"));
+    if (pk.value) {
+      var v = pk.value, vh = eng.buildHealth(selOf(v, res, wl));
+      P.appendChild(el("p", null, v.cpu.name + " + " + v.gpu.name + " - " + ui.usd(v.total)));
+      P.appendChild(el("p", "muted", [v.mobo.name, v.ram.name, v.storage.name, v.psu.name, v.cooler.name].join(", ") + "."));
+      var vs = el("div", "pw-stats");
+      vs.appendChild(ui.stat("Performance", Math.round(v.score) + "/100"));
+      vs.appendChild(ui.stat("Of the top score", Math.round(100 * v.score / b.score) + "%"));
+      vs.appendChild(ui.stat("Of the top price", Math.round(100 * v.total / b.total) + "%"));
+      vs.appendChild(ui.stat("Compatibility", grade(vh ? vh.score : 0) + " (" + (vh ? vh.score : 0) + ")"));
+      P.appendChild(vs);
+      P.appendChild(loadBtn(v, res, wl));
+    } else {
+      P.appendChild(ui.note("No cheaper build in the catalog keeps within 10% of this score, so there is nothing to save here without giving up real performance."));
+    }
     box.appendChild(P);
   }
 
   function flagship(box) {
+    var picks = FLAG.map(function (F) { return { F: F, pk: pickFor(F) }; });
     var P = ui.panel("Six flagship jobs", "each one the engine's top-scoring build inside a fixed ceiling");
-    P.appendChild(el("p", null, "A flagship here is the strongest part list the engine can assemble for one specific job at a price ceiling, not a curated or sponsored machine. Change the ceiling or the job in Recommended builds if you want a different shape."));
-    var ul = el("div", "chk-list");
-    FLAG.forEach(function (F) {
-      var list = cands(F[2], F[3], F[4], 0); if (!list.length) return;
-      var b = rank(list, "perf", F[3])[0], d = el("div", "warn info");
-      d.appendChild(el("p", null, F[1]));
-      d.appendChild(factLine(ui.usd(b.total) + "  ·  " + Math.round(b.score) + "/100  ·  " + b.cpu.name + " + " + b.gpu.name));
+    P.appendChild(el("p", null, "A flagship here is the strongest part list the engine can assemble for one specific job at a price ceiling, not a curated or sponsored machine. Every card also shows the cheapest build that stays within 10% of that pick. Change the ceiling or the job in Recommended builds if you want a different shape."));
+    var ul = el("div", "chk-list"), seen = {}, shared = 0;
+    picks.forEach(function (o) {
+      var b = o.pk && o.pk.top; if (!b) return;
+      var key = b.cpu.id + "|" + b.gpu.id;
+      seen[key] = (seen[key] || 0) + 1;
+      var d = el("div", "warn info");
+      d.appendChild(el("p", null, o.F[1]));
+      d.appendChild(factLine(ui.usd(b.total) + "  ·  " + Math.round(b.score) + "/100  ·  " + b.cpu.name + " + " + b.gpu.name + (o.pk.value ? "  ·  value " + ui.usd(o.pk.value.total) : "")));
       ul.appendChild(d);
     });
+    Object.keys(seen).forEach(function (k) { if (seen[k] > 1) shared += seen[k]; });
     P.appendChild(ul);
+    if (shared > 1) P.appendChild(ui.note(shared + " of the six jobs land on the same processor and graphics card, because that pair leads every score in the catalog. Those ceilings are headroom rather than a target, and the value pick under each card is the one that changes."));
     P.appendChild(ui.note("Ceilings cover the whole part list the engine assembles (processor, graphics, board, memory, drive, power supply, cooler) at curated prices; a case is not included because you pick it in the calculator. Every figure is an estimate from the benchmarks layer, not a measurement on your machine. Nobody sells these and no store is involved: the lists are yours to source."));
     box.appendChild(P);
     FLAG.forEach(function (F) { flagCard(box, F); });
