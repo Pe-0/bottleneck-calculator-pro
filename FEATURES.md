@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 680 live · 🚧 27 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 682 live · 🚧 25 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -982,10 +982,10 @@ _PWA + data transparency page are stage S20. Live price APIs are parked with the
 - ⏳ CPU Availability Tracker
 - ⏳ Used Hardware Marketplace
 - 🚧 Second-Hand Price Estimator
-- 🚧 Hardware Resale Value Estimator
+- ✅ Hardware Resale Value Estimator
 - 🚧 PC Build Scanner
 - 🚧 QR Build Scanner
-- 🚧 Hardware Identification
+- ✅ Hardware Identification
 - ⏳ Benchmark Submission System
 - ⏳ Community Benchmark Verification
 - ✅ Automated Build Validation
