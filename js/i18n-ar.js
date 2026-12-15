@@ -1270,3 +1270,6 @@ window.I18N && window.I18N.add({"Performance index": "مؤشر الأداء", "M
   }
   for (k in extra) d[k] = extra[k];
 })();
+
+/* Sign-in rate limit message */
+window.I18N && window.I18N.add({"Too many sign-in attempts from this connection. Wait a few minutes, then try again.": "محاولات دخول كتير من الاتصال ده. استنى شوية وجرب تاني.", "Too many reset requests. Wait a few minutes, then try again.": "طلبات تصفير كتير. استنى شوية وجرب تاني.", "Confirm your email first: open the link we sent, then sign in.": "أكّد إيميلك الأول: افتح اللينك اللي بعتناه وبعدين سجّل الدخول.", "Could not reach the sign-in service. Check your connection and try again.": "مش قادرين نوصل لخدمة تسجيل الدخول. اتأكد من الاتصال وجرب تاني.", "Could not create the account. Try again in a moment.": "مش قادرين نعمل الحساب. جرب تاني بعد شوية.", "Could not send the reset link. Try again in a moment.": "مش قادرين نبعت لينك التصفير. جرب تاني بعد شوية.", "Could not sign in. Check the details and try again.": "مش قادرين نسجّل الدخول. راجع البيانات وجرب تاني."});

@@ -21,6 +21,27 @@
     if (el) { el.textContent = msg || ""; el.classList.toggle("acct-err", !!isErr); }
   }
 
+  // Sign-in error text. Ordinary failures stay generic so the form never hints at
+  // whether an address has an account; a rate limit is the one case the user can
+  // actually act on, so it says so plainly.
+  function authErrorText(err, mode) {
+    var code = String((err && (err.code || err.error_code)) || "").toLowerCase();
+    var msg = String((err && err.message) || "").toLowerCase();
+    var st = Number(err && (err.status || err.statusCode));
+    var limited = st === 429 || code.indexOf("rate_limit") >= 0 || code.indexOf("over_request") >= 0 ||
+      msg.indexOf("rate limit") >= 0 || msg.indexOf("too many") >= 0 || msg.indexOf("429") >= 0;
+    if (limited) {
+      return mode === "reset"
+        ? "Too many reset requests. Wait a few minutes, then try again."
+        : "Too many sign-in attempts from this connection. Wait a few minutes, then try again.";
+    }
+    if (msg.indexOf("email not confirmed") >= 0) return "Confirm your email first: open the link we sent, then sign in.";
+    if (msg.indexOf("failed to fetch") >= 0 || msg.indexOf("networkerror") >= 0) return "Could not reach the sign-in service. Check your connection and try again.";
+    if (mode === "up") return "Could not create the account. Try again in a moment.";
+    if (mode === "reset") return "Could not send the reset link. Try again in a moment.";
+    return "Could not sign in. Check the details and try again.";
+  }
+
   function renderNavAuth() {
     var btn = $("#navAuthBtn");
     if (!btn) return;
@@ -138,6 +159,8 @@
     });
   }
 
+  if (window.BCP) window.BCP.authErrorText = authErrorText;
+
   function doAuth(mode) {
     var email = ($("#acctEmail") || {}).value, pass = ($("#acctPass") || {}).value;
     if (!email || !pass) { status("Enter email and password.", true); return; }
@@ -145,13 +168,13 @@
     var p = mode === "up" ? sb.auth.signUp({ email: email, password: pass })
                           : sb.auth.signInWithPassword({ email: email, password: pass });
     p.then(function (res) {
-      if (res.error) { status(res.error.message, true); return; }
+      if (res.error) { status(authErrorText(res.error, mode), true); return; }
       if (mode === "up" && !res.data.session) {
         status("Account created - confirm it from the email we sent, then sign in.");
       } else {
         status("");
       }
-    }).catch(function (e) { status(String(e), true); });
+    }).catch(function (e) { status(authErrorText(e, mode), true); });
   }
 
   function doReset() {
@@ -160,9 +183,9 @@
     status("Sending reset link...");
     sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })
       .then(function (res) {
-        if (res.error) { status(res.error.message, true); return; }
+        if (res.error) { status(authErrorText(res.error, "reset"), true); return; }
         status("Reset link sent - check your email and open the link on this device.");
-      }).catch(function (e) { status(String(e), true); });
+      }).catch(function (e) { status(authErrorText(e, "reset"), true); });
   }
 
   function doSetPassword() {
