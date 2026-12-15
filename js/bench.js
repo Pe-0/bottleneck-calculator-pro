@@ -428,16 +428,33 @@
 
     var T = ui.panel("Every combination", "Rows are workloads, columns are resolutions");
     box.appendChild(T);
-    table(T, ["Workload", "1080p", "1440p", "4K"], DIST_WL.map(function (w) {
+    function cellText(b) {
+      // One isolated left-to-right run per cell, so Arabic keeps the number and
+      // the limiter in order instead of reordering them.
+      return el("span", "ltr", b.pct + "% \u00b7 " + (b.limiter === "cpu" ? "CPU" : b.limiter === "gpu" ? "GPU" : "Balanced"));
+    }
+    var wide = el("div", "dist-wide");
+    table(wide, ["Workload", "1080p", "1440p", "4K"], DIST_WL.map(function (w) {
       var line = [w[1]];
-      RES.forEach(function (r) {
-        var b = cellFor(w[0], r[0]).bn;
-        // One isolated left-to-right run per cell, so Arabic keeps the number
-        // and the limiter in order instead of reordering them.
-        line.push(el("span", "ltr", b.pct + "% \u00b7 " + (b.limiter === "cpu" ? "CPU" : b.limiter === "gpu" ? "GPU" : "Balanced")));
-      });
+      RES.forEach(function (r) { line.push(cellText(cellFor(w[0], r[0]).bn)); });
       return line;
     }));
+    T.appendChild(wide);
+    // Four columns do not fit a phone, so narrow screens get one card per workload.
+    var narrow = el("div", "dist-narrow");
+    DIST_WL.forEach(function (w) {
+      var card = el("div", "warn info");
+      card.appendChild(el("p", null, w[1]));
+      RES.forEach(function (r) {
+        var row = el("p", "muted");
+        row.appendChild(el("span", "ltr", r[1]));
+        row.appendChild(document.createTextNode(" "));
+        row.appendChild(cellText(cellFor(w[0], r[0]).bn));
+        card.appendChild(row);
+      });
+      narrow.appendChild(card);
+    });
+    T.appendChild(narrow);
     T.appendChild(ui.note("Each cell is the bottleneck figure for that combination and the part that limits it. A wider percentage means a wider gap between the two parts."));
 
     var D = ui.panel("CPU demand at the selected resolution", "How much of the processor the card needs to be fully fed");

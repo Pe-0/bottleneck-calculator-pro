@@ -967,3 +967,10 @@ html.is-rtl .skip-link:focus { right: 12px; }
 
 /* Turnstile CAPTCHA slot in the account form (only rendered when a sitekey is set) */
 .auth-captcha { display: flex; justify-content: center; margin: 2px 0 12px; min-height: 0; }
+
+/* Workload distribution: the four-column matrix needs width, so phones get cards */
+.dist-narrow { display: none; }
+@media (max-width: 640px) {
+  .dist-wide { display: none; }
+  .dist-narrow { display: block; }
+}
