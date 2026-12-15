@@ -111,12 +111,100 @@
     R.appendChild(ui.note("FPS is the engine's estimate from the game's baseline and the benchmark scores, not a measurement. Prices are curated."));
   }
 
+  // ---------- 6. flagship builds ----------
+  // Six fixed jobs, each with a budget ceiling. For every one the engine assembles
+  // its best-scoring build inside that ceiling; nothing here is hand-picked.
+  var FLAG = [
+    ["g4k", "4K gaming flagship", 6000, "gaming", "p2160", "The heaviest gaming target in the catalog: the most frames at 4K, price second."],
+    ["g1440", "High-refresh 1440p flagship", 3500, "gaming", "p1440", "Aimed at high refresh rates at 1440p rather than 4K detail."],
+    ["stream", "Streaming flagship", 4500, "streaming", "p1440", "Enough graphics for 1440p play while the processor carries the encode."],
+    ["content", "Content creation flagship", 5000, "content", "p1440", "Weights multi-core and graphics together for editing and rendering."],
+    ["ai", "Local AI workstation flagship", 6000, "ai", "p1440", "Graphics memory first, because the model size you can run follows VRAM."],
+    ["dev", "Developer workstation flagship", 4000, "programming", "p1440", "Weights multi-core, thread count and 32 GB of memory or more."]
+  ];
+
+  function meanFps(b, res, wl) {
+    var c = cb(b.cpu), g = gs(b.gpu), games = BCP.games.items;
+    if (!c || !g || !games.length) return 0;
+    var sum = 0;
+    games.forEach(function (gm) { sum += eng.gameFps(gm, c.gaming, g, res, wl, b.gpu.vramGB) || 0; });
+    return Math.round(sum / games.length);
+  }
+
+  function factLine(text) { var p = el("p", "muted"); p.appendChild(el("span", "ltr", text)); return p; }
+
+  function upLines(b) {
+    var L = [];
+    if (/AM5/.test(b.cpu.socket)) L.push("AM5 socket: a later processor generation can drop into the same board.");
+    else if (/1851/.test(b.cpu.socket)) L.push("LGA1851 socket: one more processor generation is expected on this board.");
+    else if (/AM4/.test(b.cpu.socket)) L.push("AM4 socket: no new processors are coming for this board.");
+    else L.push("The board socket is not one of the long-lived ones in the database.");
+    L.push(b.mobo.ramSlots + " memory slots, " + (b.ram.modules || 2) + " used by the kit.");
+    L.push(b.mobo.m2Slots + " M.2 slots for extra drives.");
+    L.push(b.psu.wattageW + " W supply against " + eng.recommendedPsuW(b.cpu.tdpW, b.gpu.tdpW) + " W recommended.");
+    return L;
+  }
+
+  function flagCard(box, F) {
+    var wl = wlOf(F[3]), res = F[4];
+    var list = cands(F[2], F[3], res, 0);
+    if (!list.length) {
+      var e = ui.panel(F[1], "up to " + ui.usd(F[2]));
+      e.appendChild(ui.note("No catalog build fits this ceiling. Try Recommended builds with a different budget."));
+      box.appendChild(e); return;
+    }
+    var b = rank(list, "perf", F[3])[0], h = eng.buildHealth(selOf(b, res, wl)), hs = h ? h.score : 0;
+    var P = ui.panel(F[1], "up to " + ui.usd(F[2]));
+    P.appendChild(el("p", null, F[5]));
+    P.appendChild(el("h3", "an-sub", b.cpu.name + " + " + b.gpu.name + " - " + ui.usd(b.total)));
+    P.appendChild(el("p", "muted", [b.mobo.name, b.ram.name, b.storage.name, b.psu.name, b.cooler.name].join(", ") + "."));
+    var st = el("div", "pw-stats");
+    st.appendChild(ui.stat("Performance", Math.round(b.score) + "/100"));
+    st.appendChild(ui.stat("Bottleneck at " + RES[res], b.pct + "% " + b.limiter));
+    st.appendChild(ui.stat("Compatibility", grade(hs) + " (" + hs + ")"));
+    st.appendChild(ui.stat("Silicon draw", (b.cpu.tdpW + b.gpu.tdpW) + " W"));
+    P.appendChild(st);
+    var ul = el("div", "chk-list");
+    var fd = el("div", "warn info");
+    fd.appendChild(el("p", null, "Average frames per second across the " + BCP.games.items.length + " games in the database, high presets, no upscaling."));
+    [["1080p", meanFps(b, "p1080", wl)], ["1440p", meanFps(b, "p1440", wl)], ["4K", meanFps(b, "p2160", wl)]].forEach(function (r) {
+      fd.appendChild(factLine(r[0] + "  ·  " + r[1] + " fps"));
+    });
+    ul.appendChild(fd);
+    var u = el("div", "warn ok");
+    u.appendChild(el("p", null, "Upgrade path"));
+    upLines(b).forEach(function (ln) { u.appendChild(el("p", "muted", ln)); });
+    ul.appendChild(u);
+    P.appendChild(ul);
+    var bt = el("button", "hb-btn ghost", "Load in Calculator"); bt.type = "button";
+    bt.addEventListener("click", function () { load(b, res, wl); });
+    P.appendChild(bt);
+    box.appendChild(P);
+  }
+
+  function flagship(box) {
+    var P = ui.panel("Six flagship jobs", "each one the engine's top-scoring build inside a fixed ceiling");
+    P.appendChild(el("p", null, "A flagship here is the strongest part list the engine can assemble for one specific job at a price ceiling, not a curated or sponsored machine. Change the ceiling or the job in Recommended builds if you want a different shape."));
+    var ul = el("div", "chk-list");
+    FLAG.forEach(function (F) {
+      var list = cands(F[2], F[3], F[4], 0); if (!list.length) return;
+      var b = rank(list, "perf", F[3])[0], d = el("div", "warn info");
+      d.appendChild(el("p", null, F[1]));
+      d.appendChild(factLine(ui.usd(b.total) + "  ·  " + Math.round(b.score) + "/100  ·  " + b.cpu.name + " + " + b.gpu.name));
+      ul.appendChild(d);
+    });
+    P.appendChild(ul);
+    P.appendChild(ui.note("Ceilings cover the whole part list the engine assembles (processor, graphics, board, memory, drive, power supply, cooler) at curated prices; a case is not included because you pick it in the calculator. Every figure is an estimate from the benchmarks layer, not a measurement on your machine. Nobody sells these and no store is involved: the lists are yours to source."));
+    box.appendChild(P);
+    FLAG.forEach(function (F) { flagCard(box, F); });
+  }
+
   BCP.buildsApi = { cands: cands, rank: rank, TIERS: TIERS, wlOf: wlOf };
 
   BCP.buildRank = { cands: cands, rank: rank, load: load, fpsFor: fpsFor, wlOf: wlOf, TIERS: TIERS };
 
   document.addEventListener("DOMContentLoaded", function () {
     BCP.addHub({ key: "builds", label: "Builds", before: "dash", title: "Recommended builds.", intro: "Part lists picked by the engine for your tier, use, game or software, with ratings and alternatives. Load any of them into the Calculator.",
-      subs: [{ id: "rec", label: "Recommended builds", render: recommend }, { id: "game", label: "By game", render: byGame }, { id: "tier", label: "Value by tier", render: monthly }] });
+      subs: [{ id: "rec", label: "Recommended builds", render: recommend }, { id: "game", label: "By game", render: byGame }, { id: "tier", label: "Value by tier", render: monthly }, { id: "flag", label: "Flagship builds", render: flagship }] });
   });
 })();
