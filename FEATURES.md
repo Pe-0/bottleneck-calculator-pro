@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 656 live · 🚧 51 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 657 live · 🚧 50 in progress · ⏳ 3538 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -186,7 +186,7 @@ _Full power stage live in the Power tab: per-part draws, idle/gaming/peak, headr
 - ✅ Frame Time Analysis
 - ✅ Performance Stability Score
 - ✅ Expected Performance Range
-- 🚧 Performance Prediction Confidence
+- ✅ Performance Prediction Confidence
 
 ## 7. Game & Software Database
 - ✅ Game Database

@@ -260,6 +260,135 @@
     P.appendChild(ui.note("Scores are relative performance from the benchmarks layer, not measured runs on your machine, and average fps is the mean across the games in the database at this resolution and workload. Reference builds are the best value picks the engine makes at 700, 1300, 2200 and 3500 USD, so the comparison shows what more money buys rather than one fixed machine."));
   }
 
+  // ---------- 5. prediction confidence ----------
+  // A rule-based provenance score: how much of each number rests on listed,
+  // current data. It is not a statistical interval. The app has never measured
+  // frame rates on anyone's machine, so there is no error distribution to fit;
+  // the bands below are fixed rules about where the numbers come from.
+  function monthsAgo(s) {
+    var t = String(s || ""), q = /(\d{4})-Q(\d)/.exec(t), m = /(\d{4})-(\d{2})/.exec(t), y = null, mo = null;
+    if (q) { y = +q[1]; mo = (+q[2] - 1) * 3; } else if (m) { y = +m[1]; mo = +m[2] - 1; }
+    if (y == null) return null;
+    var now = new Date();
+    return Math.max(0, (now.getFullYear() - y) * 12 + now.getMonth() - mo);
+  }
+  function bandOf(pts) { return pts >= 75 ? "high" : pts >= 50 ? "medium" : "low"; }
+  function bandLabel(b) { return b === "high" ? "High" : b === "medium" ? "Medium" : "Low"; }
+  function bandClass(b) { return b === "high" ? "warn ok" : b === "medium" ? "warn" : "warn bad"; }
+  function agePenalty(mo, good, ok) { if (mo == null) return 0; return mo <= good ? 0 : mo <= ok ? 5 : 10; }
+  function clampPts(n) { return Math.max(5, Math.min(95, Math.round(n))); }
+  function factP(text) { var p = el("p", "muted"); p.appendChild(el("span", "ltr", text)); return p; }
+  function partConf(part, priced) {
+    if (!part) return { pts: 0, band: "low", why: "Nothing selected here, so there is no score to judge." };
+    if (part.legacy) return { pts: 35, band: "low", why: "The catalog flags this part as legacy. It sits outside current test suites, so its score is estimated from older data." };
+    if (part.mobile) return { pts: 30, band: "low", why: "This is a mobile part, and the current benchmark tables do not cover mobile chips." };
+    if (!priced) return { pts: 60, band: "medium", why: "Current part with a benchmark score, but the price layer holds no figure for it." };
+    return { pts: 85, band: "high", why: "Current part with a benchmark score and a curated price." };
+  }
+
+  function confCard(label, value, pts, why, ded) {
+    var b = bandOf(pts), d = el("div", bandClass(b));
+    d.appendChild(el("p", null, label));
+    d.appendChild(factP(value));
+    d.appendChild(el("p", "muted", why));
+    d.appendChild(el("p", "muted", "Confidence: " + bandLabel(b)));
+    d.appendChild(factP(pts + "/100"));
+    if (ded > 0) { d.appendChild(el("p", "muted", "Points taken off for how current the source is")); d.appendChild(factP("-" + ded)); }
+    return d;
+  }
+
+  function confTab(box) {
+    var s = sel();
+    var P0 = ui.panel("Prediction confidence", "how much of this build's numbers rest on listed, current data");
+    box.appendChild(P0);
+    if (!s.cpu || !s.gpu) {
+      P0.appendChild(ui.note("Pick a processor and a graphics card in the calculator. Confidence is scored per prediction, so it needs both parts."));
+      return;
+    }
+    var bAge = monthsAgo(B.meta.asOf), gAge = monthsAgo(BCP.games.meta.asOf), pAge = monthsAgo(BCP.prices.meta.asOf);
+    var bPen = agePenalty(bAge, 2, 6), gPen = agePenalty(gAge, 6, 18), pPen = agePenalty(pAge, 2, 6);
+    var cpuPriced = !!BCP.prices.cpu[s.cpu.id], gpuPriced = !!BCP.prices.gpu[s.gpu.id];
+    var cpuC = partConf(s.cpu, cpuPriced), gpuC = partConf(s.gpu, gpuPriced);
+    var c = cb(s.cpu), g = gsc(s.gpu), resLbl = (RES.filter(function (r) { return r[0] === s.res; })[0] || RES[1])[1];
+    var pair = Math.min(cpuC.pts, gpuC.pts), priced = 0, pricedNeed = 0;
+    [s.cpu, s.gpu, s.mobo, s.ram, s.psu, s.cooler, s.storage].forEach(function (p) {
+      if (!p) return;
+      pricedNeed++;
+      var v = BCP.prices.cpu[p.id] || BCP.prices.gpu[p.id] || (p.priceUSD != null ? p.priceUSD : null);
+      if (v != null) priced++;
+    });
+    var pricePts = clampPts((pricedNeed && priced === pricedNeed ? 80 : 55) - pPen);
+    var bn = c && g ? eng.bottleneck(c, g, s.res, s.workload, s.cpu) : null;
+    var preds = [
+      { label: "Processor gaming score", value: c ? c.gaming + "/100" : "-", pts: clampPts(cpuC.pts - bPen), why: cpuC.why, ded: bPen },
+      { label: "Processor multi-core score", value: c ? c.productivity + "/100" : "-", pts: clampPts(cpuC.pts - bPen), why: cpuC.why, ded: bPen },
+      { label: "Graphics score", value: g ? g + "/100" : "-", pts: clampPts(gpuC.pts - bPen), why: gpuC.why, ded: bPen },
+      { label: "Bottleneck percentage", value: resLbl + "  ·  " + (bn ? bn.pct + "% " + bn.limiter : "-"), pts: clampPts(pair - bPen - 5), why: "Built from both scores through the resolution and workload model, so it inherits the weaker of the two parts and adds one step of estimation.", ded: bPen + 5 },
+      { label: "Average frame rate", value: resLbl + "  ·  " + (c && g ? avgFps(s) + " fps" : "-"), pts: clampPts(pair - bPen - gPen - 10), why: "Multiplies the two scores by a game baseline, which stacks a third estimate on top of the two scores.", ded: bPen + gPen + 10 },
+      { label: "Build total price", value: ui.usd(buildTotal(s)), pts: pricePts, why: priced + " of " + pricedNeed + " selected parts carry a curated price. Prices are a snapshot, not live listings.", ded: 80 - pricePts }
+    ];
+    var overall = Math.round(preds.reduce(function (a, p) { return a + p.pts; }, 0) / preds.length);
+    var worst = preds.slice().sort(function (a, b) { return a.pts - b.pts; })[0];
+    var st = el("div", "pw-stats");
+    st.appendChild(ui.stat("Overall", overall + "/100"));
+    st.appendChild(ui.stat("Band", bandLabel(bandOf(overall))));
+    st.appendChild(ui.stat("Weakest number", worst.pts + "/100"));
+    P0.appendChild(st);
+    P0.appendChild(el("p", "muted", "Weakest link"));
+    P0.appendChild(factP(worst.label + "  ·  " + worst.value));
+    P0.appendChild(ui.note("This is a provenance score with fixed rules, not a statistical interval. The app has never measured frame rates on your machine, so there is no error distribution to fit: what it can tell you is where each number comes from and how current that source is."));
+
+    var P1 = ui.panel("Each prediction", "the number, where it comes from and how far it can move");
+    box.appendChild(P1);
+    preds.forEach(function (p) { P1.appendChild(confCard(p.label, p.value, p.pts, p.why, p.ded)); });
+
+    var P2 = ui.panel("The data behind it", "each selected part, judged the same way");
+    box.appendChild(P2);
+    var ul = el("div", "chk-list");
+    [["Processor", s.cpu, cpuC], ["Graphics card", s.gpu, gpuC]].forEach(function (r) {
+      var d = el("div", bandClass(r[2].band));
+      d.appendChild(el("p", null, r[0]));
+      d.appendChild(factP(r[1].name));
+      d.appendChild(el("p", "muted", r[2].why));
+      d.appendChild(el("p", "muted", "Confidence: " + bandLabel(r[2].band)));
+      d.appendChild(factP(r[2].pts + "/100"));
+      ul.appendChild(d);
+    });
+    P2.appendChild(ul);
+    P2.appendChild(ui.note("The benchmarks layer labels whole layers, not single parts: table-derived scores carry high confidence and the later curated additions medium. The catalog cannot say which of the two a given part came from, so this view treats every current part as listed data and marks legacy and mobile parts down instead."));
+
+    var P3 = ui.panel("What would raise it", "the deductions, and what removes them");
+    box.appendChild(P3);
+    var tips = [];
+    if (s.cpu.legacy || s.gpu.legacy) tips.push("Swap the legacy part for a current one. Legacy scores are estimated from older test suites.");
+    if (!cpuPriced || !gpuPriced) tips.push("Pick a part with a curated price so the total stops understating the build.");
+    if (bPen > 0) tips.push("The benchmarks layer is more than two months old. A refresh against the current test suites would tighten every score.");
+    if (gPen > 0) tips.push("Game baselines date from 2025-Q3. A newer baseline set would tighten the frame-rate estimate, which is the weakest number in most builds.");
+    if (!tips.length) tips.push("Nothing selected is legacy, every selected part carries a price, and both layers are current. The rest of the uncertainty belongs to the method: relative scores scaled into frame rates.");
+    var tl = el("div", "chk-list");
+    tips.forEach(function (t) { var d = el("div", "warn info"); d.appendChild(el("p", null, t)); tl.appendChild(d); });
+    P3.appendChild(tl);
+    var dates = el("div", "chk-list");
+    [["Benchmarks layer", B.meta.asOf], ["Game baselines", BCP.games.meta.asOf], ["Price snapshots", BCP.prices.meta.asOf]].forEach(function (r) {
+      var d = el("div", "warn info");
+      d.appendChild(el("p", null, r[0]));
+      d.appendChild(factP(r[1]));
+      dates.appendChild(d);
+    });
+    P3.appendChild(dates);
+    P3.appendChild(ui.note("Each layer keeps its own date and confidence. Data health lists them all with their age."));
+  }
+
+  function buildTotal(s) {
+    var t = 0, any = false;
+    [s.cpu, s.gpu, s.mobo, s.ram, s.psu, s.cooler, s.storage].forEach(function (p) {
+      if (!p) return;
+      var v = BCP.prices.cpu[p.id] || BCP.prices.gpu[p.id] || p.priceUSD;
+      if (v != null) { t += v; any = true; }
+    });
+    return any ? t : null;
+  }
+
   BCP.addHub({
     key: "bench", label: "Benchmarks", before: "dash",
     title: "Benchmarks.",
@@ -268,7 +397,8 @@
       { id: "game", label: "Gaming", render: gamingTab },
       { id: "synth", label: "Multi-core", render: synthTab },
       { id: "real", label: "Real world", render: realTab },
-      { id: "sheet", label: "Result sheet", render: sheetTab }
+      { id: "sheet", label: "Result sheet", render: sheetTab },
+      { id: "conf", label: "Confidence", render: confTab }
     ]
   });
 })();
