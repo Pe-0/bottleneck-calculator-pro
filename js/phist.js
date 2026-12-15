@@ -249,7 +249,9 @@
     var rows = [], feedSum = 0, curSum = 0, feedN = 0, curN = 0;
     PARTS.forEach(function (p) {
       var it = p[3]; if (!it) return;
-      var f = (PL[p[0]] || {})[it.id] || null, c = curated(p[0], it);
+      // The feed's case rows collapse to the same cheapest models across classes,
+      // so a per-class case price would put a real number on the wrong case.
+      var f = (p[0] === "pcase" ? null : ((PL[p[0]] || {})[it.id] || null)), c = curated(p[0], it);
       if (f) { feedSum += f.week_close; feedN++; }
       if (c != null) { curSum += c; curN++; }
       rows.push([p[1], it.name, f ? ui.usd(f.week_close) : "-", c != null ? ui.usd(c) : "-", f ? pct(f.change_vs_prev_week_pct) : "-", f && f.lowest_store_end ? f.lowest_store_end : "-"]);
@@ -271,7 +273,7 @@
       P.appendChild(ui.note(feedN === rows.length
         ? "Every part in this build has a weekly feed price, so the feed total is the whole build."
         : "The feed total covers only the parts the feed matched, so it is not the whole build. The curated total covers the parts that carry a curated price. Do not read one as the other."));
-      P.appendChild(ui.note("Weekly feed prices are the floor price in US stores for the week in the header, not live quotes. Curated prices are the 2025-Q3 snapshot the catalog ships with."));
+      P.appendChild(ui.note("Weekly feed prices are the floor price in US stores for the week in the header, not live quotes. Curated prices are the 2025-Q3 snapshot the catalog ships with. The case is shown at its curated price only: the feed's case rows are not per class."));
     }
 
     var A = ui.panel("Catalog price spread", "cheapest, middle and dearest priced part in each category this week");
