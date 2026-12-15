@@ -183,6 +183,83 @@
     out.appendChild(ui.note("Frame rates are estimates from the curated game demand data and the two scores, at ultra-ish settings with no upscaling. They are not measurements of your machine."));
   }
 
+  // ---------- 4. result sheet ----------
+  var TIERS = [["Entry", 700], ["Mid", 1300], ["High", 2200], ["Flagship", 3500]];
+
+  function avgFps(s2) {
+    var c = cb(s2.cpu), g = gsc(s2.gpu), games = BCP.games.items;
+    if (!c || !g || !games.length) return 0;
+    var sum = 0;
+    games.forEach(function (gm) { sum += eng.gameFps(gm, c.gaming, g, s2.res, s2.workload, s2.gpu.vramGB) || 0; });
+    return Math.round(sum / games.length);
+  }
+
+  function sheetLine(name, s2, total) {
+    var c = cb(s2.cpu) || { gaming: 0, productivity: 0 }, g = gsc(s2.gpu) || 0;
+    return [name, s2.cpu.name, s2.gpu.name, ui.usd(total), Math.round(c.productivity), Math.round(g), avgFps(s2) + " fps"];
+  }
+
+  function sheetTab(box) {
+    var s2 = sel();
+    var P = ui.panel("Result sheet", "One sheet for the whole build, against reference builds");
+    box.appendChild(P);
+    if (!s2.cpu || !s2.gpu) {
+      ui.empty(P, "Pick a processor and a graphics card first.", "The sheet is built from the calculator's current build.", "Open the calculator", function () { document.querySelector('.tab-btn[data-view="calc"]').click(); });
+      return;
+    }
+    var mine = BCP.prices ? (BCP.prices.cpu[s2.cpu.id] || 0) + (BCP.prices.gpu[s2.gpu.id] || 0) + (s2.mobo ? s2.mobo.priceUSD : 0) + (s2.ram ? s2.ram.priceUSD : 0) + (s2.psu ? s2.psu.priceUSD : 0) + (s2.cooler ? s2.cooler.priceUSD : 0) + (s2.storage ? s2.storage.priceUSD : 0) + (s2.case_ ? s2.case_.priceUSD : 0) : 0;
+    var rows = [sheetLine("Your build", s2, mine)];
+    var refs = [];
+    TIERS.forEach(function (t) {
+      var list = eng.generateBuilds(t[1], s2.workload, s2.res, 40);
+      if (!list.length) return;
+      list.sort(function (a, b) { return b.eff - a.eff; });
+      var b = list[0];
+      refs.push(b);
+      rows.push(sheetLine(t[0] + " reference", { cpu: b.cpu, gpu: b.gpu, res: s2.res, workload: s2.workload }, b.total));
+    });
+
+    var c = cb(s2.cpu), g = gsc(s2.gpu), fps = avgFps(s2);
+    var bn = eng.bottleneck(c, g, s2.res, s2.workload, s2.cpu) || {};
+    stats(P, [
+      ["Processor gaming", String(Math.round(c.gaming))],
+      ["Processor multi-core", String(Math.round(c.productivity))],
+      ["Graphics score", String(Math.round(g))],
+      ["Average fps", fps + " fps"]
+    ]);
+    stats(P, [
+      ["Bottleneck limit", Math.round(bn.pct == null ? 0 : bn.pct) + "% \u00b7 " + (s2.res === "p2160" ? "4K" : s2.res === "p1440" ? "1440p" : "1080p")],
+      ["Side that limits", bn.limiter === "cpu" ? "Processor" : bn.limiter === "gpu" ? "Graphics card" : "Balanced"],
+      ["Build cost", ui.usd(mine)],
+      ["Reference builds", String(refs.length)]
+    ]);
+
+    var list = el("div", "chk-list");
+    rows.forEach(function (r, ri) {
+      var wrap = el("div", "warn " + (ri === 0 ? "ok" : "info"));
+      var head = el("div", "chk-head rk-head");
+      head.appendChild(el("strong", null, r[0]));
+      head.appendChild(el("span", "chk-tag rk-score ltr", r[3]));
+      wrap.appendChild(head);
+      var d = el("div", "chk-detail");
+      d.appendChild(el("span", "ltr", r[1] + " + " + r[2]));
+      wrap.appendChild(d);
+      var m = el("div", "chk-fact ltr");
+      m.textContent = "multi " + r[4] + " \u00b7 graphics " + r[5] + " \u00b7 " + r[6];
+      wrap.appendChild(m);
+      list.appendChild(wrap);
+    });
+    P.appendChild(list);
+    var btn = el("button", "empty-btn", "Copy the result sheet");
+    btn.type = "button";
+    btn.addEventListener("click", function () {
+      var text = "Bottleneck Calculator Pro result sheet\n" + rows.map(function (r) { return r.join(" | "); }).join("\n") + "\nScores are relative to the RTX 4090 (100 graphics) and 9950X (100 multi-core) anchors, and frame rates are estimates averaged across the game database.";
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy the result sheet"; }, 1600); });
+    });
+    P.appendChild(btn);
+    P.appendChild(ui.note("Scores are relative performance from the benchmarks layer, not measured runs on your machine, and average fps is the mean across the games in the database at this resolution and workload. Reference builds are the best value picks the engine makes at 700, 1300, 2200 and 3500 USD, so the comparison shows what more money buys rather than one fixed machine."));
+  }
+
   BCP.addHub({
     key: "bench", label: "Benchmarks", before: "dash",
     title: "Benchmarks.",
@@ -190,7 +267,8 @@
     subs: [
       { id: "game", label: "Gaming", render: gamingTab },
       { id: "synth", label: "Multi-core", render: synthTab },
-      { id: "real", label: "Real world", render: realTab }
+      { id: "real", label: "Real world", render: realTab },
+      { id: "sheet", label: "Result sheet", render: sheetTab }
     ]
   });
 })();
