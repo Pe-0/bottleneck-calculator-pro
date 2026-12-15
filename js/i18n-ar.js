@@ -1298,3 +1298,26 @@ window.I18N && window.I18N.add({
   "Not measured utilisation: the app has never measured your parts. Every figure here is the same rule-based estimate the calculator shows, applied to each workload and resolution, so the split moves when you change a part or the resolution.": "دي مش قياسات استخدام حقيقية: التطبيق ما قاسش قطعك أبدًا. كل رقم هنا هو نفس التقدير القائم على قواعد اللي بتعرضه الحاسبة، مطبّق على كل نوع استخدام وكل دقة، فالتوزيع بيتغير لما تغيّر قطعة أو الدقة.",
   "The distribution is computed from the current build.": "التوزيع محسوب من التجميعة الحالية."
 });
+
+/* Personalized picks (my space) */
+window.I18N && window.I18N.add({
+  "Personalized picks": "اختيارات مخصصة لك",
+  "built from what this device already knows about your choices": "مبنية على اللي الجهاز ده يعرفه عن اختياراتك",
+  "Saved builds": "التجميعات المحفوظة",
+  "Watched parts": "قطع مراقبة",
+  "Processor": "المعالج",
+  "Graphics card": "كرت الشاشة",
+  "Watchlist": "قائمة المراقبة",
+  "Your pair is processor-limited at this resolution and workload, and this processor meets what the card needs on the same socket.": "التجميعة محدودة بالمعالج في الدقة ونوع الاستخدام دول، والمعالج ده بيوفر اللي الكرت محتاجه على نفس السوكت.",
+  "Your pair is processor-limited at this resolution and workload, and no same-socket processor with a curated price meets the demand.": "التجميعة محدودة بالمعالج في الدقة ونوع الاستخدام دول، ومفيش معالج بنفس السوكت وله سعر في القائمة بيوفر المطلوب.",
+  "Your processor already feeds this card at your resolution and workload, so no swap is suggested.": "المعالج بتاعك بيوفر احتياج الكرت في الدقة ونوع الاستخدام بتوعك، فمفيش داعي لتغييره.",
+  "Clearly faster than yours, still balanced with your processor at this resolution, and the extra cost fits the budget you set.": "أسرع من كرتك بشكل واضح، ولسه متوازن مع معالجك في الدقة دي، والفرق في السعر داخل الميزانية اللي حددتها.",
+  "Clearly faster than yours and still balanced with your processor at this resolution, but the extra cost is above the budget you set.": "أسرع من كرتك بشكل واضح ولسه متوازن مع معالجك في الدقة دي، لكن الفرق في السعر أعلى من الميزانية اللي حددتها.",
+  "Nothing priced is clearly faster without unbalancing this pair, so no card swap is suggested.": "مفيش كرت له سعر وأسرع بشكل واضح من غير ما يخلّي التجميعة غير متوازنة، فمفيش اقتراح لتغيير الكرت.",
+  "On your watchlist. The benchmarks layer has no score for this part.": "موجود في قائمة المراقبة. طبقة الاختبارات ملهاش درجة للقطعة دي.",
+  "On your watchlist, and stronger than the part you have now.": "موجود في قائمة المراقبة، وأقوى من القطعة اللي عندك دلوقتي.",
+  "On your watchlist, and weaker than the part you have now.": "موجود في قائمة المراقبة، وأضعف من القطعة اللي عندك دلوقتي.",
+  "On your watchlist, and about level with the part you have now.": "موجود في قائمة المراقبة، وقريب من مستوى القطعة اللي عندك دلوقتي.",
+  "Watch a part on the Alerts tab and it is judged against this build here.": "راقب أي قطعة من تبويب التنبيهات وهتتقارن بتجميعتك هنا.",
+  "Fixed rules over the history this browser keeps: your saved builds, favorites, the parts you picked, your watchlist and your budget. Nothing is uploaded, and these rules do not learn your taste.": "قواعد ثابتة على التاريخ المحفوظ في المتصفح ده: تجميعاتك المحفوظة، مفضلتك، القطع اللي اخترتها، قائمة مراقبتك وميزانيتك. مفيش أي حاجة بتترفع، والقواعد دي مش بتتعلم ذوقك."
+});

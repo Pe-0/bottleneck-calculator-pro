@@ -75,7 +75,92 @@
   }
 
 
+  // ---------- personalized picks ----------
+  // Fixed rules over the history this browser already holds: saved builds,
+  // favorites, parts you picked, your watchlist and your budget. Nothing is
+  // uploaded and nothing learns your taste.
+  function personal(box) {
+    var sel = BCP.getSelection(), cb = BCP.benchmarks.cpu[sel.cpu.id], gs = BCP.benchmarks.gpu[sel.gpu.id];
+    if (!cb || gs == null) return;
+    var bn = eng.bottleneck(cb, gs, sel.res, sel.workload, sel.cpu);
+    var saved = builds(), favs = ui.get("me.favs", []), watch = ui.get("al.watch", []), budget = ui.get("budget.total", 1500);
+    var P = ui.panel("Personalized picks", "built from what this device already knows about your choices");
+    box.appendChild(P);
+    var st = el("div", "pw-stats");
+    st.appendChild(ui.stat("Saved builds", String(saved.length)));
+    st.appendChild(ui.stat("Favorites", String(favs.length)));
+    st.appendChild(ui.stat("Watched parts", String(watch.length)));
+    st.appendChild(ui.stat("Budget", ui.usd(budget)));
+    P.appendChild(st);
+
+    var list = el("div", "chk-list");
+    function card(label, fact, why) {
+      var d = el("div", "warn info");
+      d.appendChild(el("p", null, label));
+      if (fact) { var f = el("p", "muted"); f.appendChild(el("span", "ltr", fact)); d.appendChild(f); }
+      d.appendChild(el("p", "muted", why));
+      list.appendChild(d);
+    }
+
+    var cpuP = BCP.prices.cpu[sel.cpu.id] || 0;
+    if (bn.limiter === "cpu") {
+      var cands = BCP.cpus.items.filter(function (c) {
+        var b = BCP.benchmarks.cpu[c.id], pr = BCP.prices.cpu[c.id];
+        return b && pr && !c.legacy && !c.mobile && c.socket === sel.cpu.socket && b.gaming >= bn.requiredCpuScore;
+      }).sort(function (a, b) { return BCP.prices.cpu[a.id] - BCP.prices.cpu[b.id]; });
+      if (cands.length) {
+        var c0 = cands[0], d0 = BCP.prices.cpu[c0.id] - cpuP;
+        card("Processor", c0.name + " \u00b7 " + (d0 >= 0 ? "+" : "-") + ui.usd(Math.abs(d0)),
+          "Your pair is processor-limited at this resolution and workload, and this processor meets what the card needs on the same socket.");
+      } else {
+        card("Processor", "", "Your pair is processor-limited at this resolution and workload, and no same-socket processor with a curated price meets the demand.");
+      }
+    } else {
+      card("Processor", "", "Your processor already feeds this card at your resolution and workload, so no swap is suggested.");
+    }
+
+    var gpuP = BCP.prices.gpu[sel.gpu.id] || 0, gopts = [];
+    BCP.gpus.items.forEach(function (g) {
+      var sc = BCP.benchmarks.gpu[g.id], pr = BCP.prices.gpu[g.id];
+      if (g.legacy || g.mobile || !sc || !pr || sc < gs * 1.2) return;
+      var b = eng.bottleneck(cb, sc, sel.res, sel.workload, sel.cpu);
+      if (b.pct > 25) return;
+      gopts.push({ g: g, cost: pr - gpuP });
+    });
+    gopts.sort(function (a, b) { return a.cost - b.cost; });
+    if (gopts.length) {
+      var g0 = gopts[0];
+      card("Graphics card", g0.g.name + " \u00b7 " + (g0.cost >= 0 ? "+" : "-") + ui.usd(Math.abs(g0.cost)),
+        g0.cost <= budget
+          ? "Clearly faster than yours, still balanced with your processor at this resolution, and the extra cost fits the budget you set."
+          : "Clearly faster than yours and still balanced with your processor at this resolution, but the extra cost is above the budget you set.");
+    } else {
+      card("Graphics card", "", "Nothing priced is clearly faster without unbalancing this pair, so no card swap is suggested.");
+    }
+
+    if (watch.length) {
+      watch.slice(0, 3).forEach(function (w) {
+        var k = w.kind || w.k, nm = nameOf(k, w.id) || w.id;
+        var pr = k === "cpu" ? BCP.prices.cpu[w.id] : BCP.prices.gpu[w.id];
+        var sc = k === "cpu" ? (BCP.benchmarks.cpu[w.id] || {}).gaming : BCP.benchmarks.gpu[w.id];
+        var base = k === "cpu" ? cb.gaming : gs;
+        var rel = sc && base ? Math.round((sc / base - 1) * 100) : null;
+        var fact = (pr ? ui.usd(pr) : "") + (w.target ? " \u00b7 target " + ui.usd(+w.target) : "");
+        card("Watchlist", fact ? nm + " \u00b7 " + fact : nm,
+          rel == null ? "On your watchlist. The benchmarks layer has no score for this part."
+            : rel > 5 ? "On your watchlist, and stronger than the part you have now."
+            : rel < -5 ? "On your watchlist, and weaker than the part you have now."
+            : "On your watchlist, and about level with the part you have now.");
+      });
+    } else {
+      card("Watchlist", "", "Watch a part on the Alerts tab and it is judged against this build here.");
+    }
+    P.appendChild(list);
+    P.appendChild(ui.note("Fixed rules over the history this browser keeps: your saved builds, favorites, the parts you picked, your watchlist and your budget. Nothing is uploaded, and these rules do not learn your taste."));
+  }
+
   function foryou(box) {
+    personal(box);
     var sel = BCP.getSelection(), P = ui.panel("Picks for your build", "rule-based, from your current build and favorites"); box.appendChild(P);
     var cur = BCP.benchmarks.gpu[sel.gpu.id], cp = BCP.prices.gpu[sel.gpu.id] || 0, cb = BCP.benchmarks.cpu[sel.cpu.id], opts = [];
     BCP.gpus.items.forEach(function (g) { var sc = BCP.benchmarks.gpu[g.id], pr = BCP.prices.gpu[g.id]; if (g.legacy || g.mobile || !sc || !pr || sc < cur * 1.2) return; var b = eng.bottleneck(cb, sc, sel.res, sel.workload, sel.cpu); if (b.pct > 25) return; opts.push([g, pr - cp, sc / cur - 1, b]); });
