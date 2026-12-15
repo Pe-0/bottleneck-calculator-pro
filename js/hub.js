@@ -56,9 +56,13 @@
   // the error kept for the Data health panel in Tools.
   BCP.renderErrors = BCP.renderErrors || [];
   function failed(body, sub, e) {
-    var msg = String((e && e.message) || e);
-    BCP.renderErrors.push({ at: new Date().toISOString(), section: sub.label, id: sub.id, message: msg });
-    if (BCP.renderErrors.length > 50) BCP.renderErrors.shift();
+    var msg = String((e && e.message) || e), now = Date.now();
+    var last = BCP.renderErrors[BCP.renderErrors.length - 1];
+    // One click can render the same section twice; keep one row per failure.
+    if (!last || last.id !== sub.id || last.message !== msg || now - last.ms > 2000) {
+      BCP.renderErrors.push({ at: new Date().toISOString(), ms: now, section: sub.label, id: sub.id, message: msg });
+      if (BCP.renderErrors.length > 50) BCP.renderErrors.shift();
+    }
     var p = ui.panel("This section did not load", "it stopped on an error, the rest of the app still works");
     p.appendChild(ui.el("p", "muted", sub.label));
     p.appendChild(ui.el("p", "muted", "The error was: " + msg));
