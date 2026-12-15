@@ -74,6 +74,7 @@
         ? "Too many reset requests. Wait a few minutes, then try again."
         : "Too many sign-in attempts from this connection. Wait a few minutes, then try again.";
     }
+    if (code.indexOf("captcha") >= 0 || msg.indexOf("captcha") >= 0) return "Finish the human check above, then try again.";
     if (msg.indexOf("email not confirmed") >= 0) return "Confirm your email first: open the link we sent, then sign in.";
     if (msg.indexOf("failed to fetch") >= 0 || msg.indexOf("networkerror") >= 0) return "Could not reach the sign-in service. Check your connection and try again.";
     if (mode === "up") return "Could not create the account. Try again in a moment.";
