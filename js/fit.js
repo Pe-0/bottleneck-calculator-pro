@@ -330,7 +330,7 @@
       var r = (PL[m[0]] || {})[m[2].id];
       if (r) have++;
       rows.push([m[1], m[2].name,
-        r && r.days_in_stock != null ? r.days_in_stock + " of 7" : "not in the feed",
+        r && r.days_in_stock != null ? r.days_in_stock + " / 7" : "not in the feed",
         r && r.shops_in_stock_end != null ? r.shops_in_stock_end : "-",
         r && r.retailers_in_stock_end != null ? r.retailers_in_stock_end : "-",
         r && r.products_tracked != null ? r.products_tracked : "-"]);

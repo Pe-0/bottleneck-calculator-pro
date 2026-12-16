@@ -519,7 +519,7 @@
       ]);
       var rows = ids.map(function (i) {
         var r = recs[i];
-        return [nameOf(cat(st.cat), i), r.days_in_stock == null ? "-" : r.days_in_stock + " of 7",
+        return [nameOf(cat(st.cat), i), r.days_in_stock == null ? "-" : r.days_in_stock + " / 7",
           r.retailers_in_stock_end == null ? "-" : r.retailers_in_stock_end,
           r.shops_in_stock_end == null ? "-" : r.shops_in_stock_end,
           r.products_in_stock_end == null ? "-" : r.products_in_stock_end,
