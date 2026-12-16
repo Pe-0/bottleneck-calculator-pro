@@ -533,6 +533,72 @@
     draw();
   }
 
+  // ---------- hardware price database ----------
+  // One row per part in a catalog with the price the app actually uses and
+  // the layer that price came from. A part with no price in either layer is
+  // shown as not priced instead of being given an estimate.
+  function dbTab(box) {
+    var st = ui.get("phist.db", { cat: "cpu", q: "", sort: "desc" });
+    var P = ui.panel("Hardware price database", "every part in the catalog, the price the app uses and the layer it came from");
+    box.appendChild(P);
+    var list = el("div"); P.appendChild(list);
+
+    function rowsFor(c) {
+      var feed = PL[c.key] || {}, cur = (BCP.prices && BCP.prices[c.key]) || {};
+      return c.items().map(function (x) {
+        var f = feed[x.id], cp = x.priceUSD != null ? x.priceUSD : (cur[x.id] != null ? cur[x.id] : null);
+        return {
+          name: x.name,
+          price: f ? f.week_close : cp,
+          src: f ? "Weekly feed" : (cp != null ? "Curated snapshot" : "Not priced"),
+          wow: f ? f.change_vs_prev_week_pct : null,
+          weeks: seriesOf(c.key, x.id).length
+        };
+      });
+    }
+
+    function results(h) {
+      h.innerHTML = "";
+      var c = cat(st.cat), all = rowsFor(c);
+      var priced = all.filter(function (r) { return r.price != null; });
+      var feed = all.filter(function (r) { return r.src === "Weekly feed"; });
+      var q = (st.q || "").toLowerCase();
+      var rows = (q ? priced.filter(function (r) { return r.name.toLowerCase().indexOf(q) >= 0; }) : priced.slice());
+      rows.sort(st.sort === "asc" ? function (a, b) { return a.price - b.price || a.name.localeCompare(b.name); }
+        : st.sort === "name" ? function (a, b) { return a.name.localeCompare(b.name); }
+        : function (a, b) { return b.price - a.price || a.name.localeCompare(b.name); });
+      var lo = priced.reduce(function (m, r) { return Math.min(m, r.price); }, Infinity);
+      var hi = priced.reduce(function (m, r) { return Math.max(m, r.price); }, -Infinity);
+      stats(h, [
+        ["Parts priced", priced.length + " of " + all.length, "the rest have no price in either layer"],
+        ["From the weekly feed", String(feed.length), "the rest come from the curated layer"],
+        ["Cheapest", priced.length ? ui.usd(lo) : "-", "lowest price in this catalog"],
+        ["Dearest", priced.length ? ui.usd(hi) : "-", "highest price in this catalog"]
+      ]);
+      if (!rows.length) { h.appendChild(ui.note(q ? "No part matches that name." : "This catalog has no priced parts.")); return; }
+      table(h, ["Part", "Price (USD)", "Source", "Change vs last week", "Weeks of history"],
+        rows.map(function (r) { return [r.name, ui.usd(r.price), r.src, r.wow == null ? "-" : pct(r.wow), r.weeks || "-"]; }));
+      h.appendChild(ui.note("Two price layers feed this table. The weekly feed is a US retail snapshot for one week, new in-stock products only, so it is a weekly floor price and not a live quote. Everything else comes from the curated layer. The dates and confidence for both layers are on the Data health page."));
+      h.appendChild(ui.note("A part the weekly feed did not match keeps its curated price, and a part with no price in either layer is left out of the count rather than estimated."));
+    }
+
+    function draw() {
+      list.innerHTML = "";
+      pillRow(list, CATS.map(function (c) { return [c.key, c.label]; }), st.cat, function (v) { st.cat = v; ui.set("phist.db", st); draw(); });
+      var row = el("div", "cmp-controls");
+      var q = el("input"); q.type = "search"; q.className = "sm-q"; q.placeholder = "Filter by name"; q.value = st.q;
+      q.addEventListener("input", function () { st.q = q.value; ui.set("phist.db", st); results(host); });
+      row.appendChild(ui.field("Name", q));
+      var sf = ui.field("Sort", ui.select([["desc", "Price: high to low"], ["asc", "Price: low to high"], ["name", "Name"]], st.sort, function (v) { st.sort = v; ui.set("phist.db", st); draw(); }));
+      sf.style.maxWidth = "260px";
+      row.appendChild(sf);
+      list.appendChild(row);
+      var host = el("div"); list.appendChild(host);
+      results(host);
+    }
+    draw();
+  }
+
   BCP.addHub({
     key: "phist", label: "Price history", before: "dash",
     title: "Price history.",
@@ -545,7 +611,8 @@
       { id: "deals", label: "Discounts", render: dealsTab },
       { id: "lowest", label: "Lowest price", render: lowestTab },
       { id: "trends", label: "Market trends", render: trendsTab },
-      { id: "avail", label: "Availability", render: availTab }
+      { id: "avail", label: "Availability", render: availTab },
+      { id: "database", label: "Price database", render: dbTab }
     ]
   });
 })();
