@@ -1634,3 +1634,7 @@ window.I18N && window.I18N.add({
   "Fit check": "فحص التوافق", "PCIe lanes": "مسارات PCIe", "Fans and headers": "المراوح والمنافذ",
   "Displays": "الشاشات", "BIOS": "BIOS"
 });
+
+window.I18N && window.I18N.add({
+  "Feed price $# is at or under your $# target (#-W#).": "سعر الخلاصة # عند هدفك # أو أقل."
+});

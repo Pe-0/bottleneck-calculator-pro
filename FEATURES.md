@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 689 live · 🚧 23 in progress · ⏳ 3533 not started**
+**4245 features total: ✅ 691 live · 🚧 21 in progress · ⏳ 3533 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -724,7 +724,7 @@ _Price alerts depend on live price APIs (parked with the marketplace)._
 - ✅ Price Drop Alerts
 - ⏳ Product Availability Alerts
 - ⏳ Restock Notifications
-- 🚧 Wishlist Notifications
+- ✅ Wishlist Notifications
 - ✅ Build Price Alerts
 - ✅ Budget Alerts
 - ✅ Compatibility Alerts
@@ -804,7 +804,7 @@ _Shareable build links are live; print/PDF/CSV/QR export is stage S15._
 - ⏳ Automated Data Updates
 - ⏳ Scheduled Data Refresh
 - ✅ Data Change Tracking
-- 🚧 Historical Data Storage
+- ✅ Historical Data Storage
 - ✅ Data Quality Monitoring
 - ✅ Missing Data Detection
 - ✅ Outdated Data Detection
