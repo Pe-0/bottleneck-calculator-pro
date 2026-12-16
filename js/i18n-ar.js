@@ -1824,3 +1824,12 @@ window.I18N && window.I18N.add({
   "The case does not take this board size, so header positions will not line up.": "الصندوق مش بياخد مقاس اللوحة ده، فأماكن المنافذ مش هتتطابق.",
   "A retail boxed CPU may include one; a tray or OEM chip does not.": "المعالج في علبة التجزئة ممكن ييجي معاه مبرّد؛ الشريحة Tray أو OEM لأ."
 });
+
+// Price history: the footnote is assembled with the week numbers, so it needs
+// a key with placeholders rather than fragments; store suffixes too.
+window.I18N && window.I18N.add({
+  "Prices are weekly US retail floor prices (Pricify open dataset, CC BY #.#), weeks W# to W# #. Not live quotes, and only parts the feed matched to the catalog are listed.": "الأسعار هي أقل أسعار التجزئة الأسبوعية في أمريكا (بيانات Pricify المفتوحة، رخصة CC BY #.#)، من الأسبوع W# إلى W# سنة #. مش عروض لحظية، والقطع المعروضة هي اللي التغذية طابقتها بالكتالوج بس."
+});
+window.I18N && window.I18N.pat([
+  ["^(.+) \\(in store\\)$", "$1 (داخل المتجر)"]
+]);
