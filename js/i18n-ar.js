@@ -1849,3 +1849,23 @@ window.I18N && window.I18N.add({
   "First 40 shown.": "أول 40 معروضة.",
   "Cheapest $# and dearest $#.": "الأرخص $# والأغلى $#."
 });
+
+window.I18N && window.I18N.add({
+  "Power draw database": "قاعدة بيانات استهلاك الطاقة",
+  "rated TDP and estimated draw for every CPU and GPU": "استهلاك TDP المعلن والاستهلاك المقدّر لكل معالج وكرت شاشة",
+  "All parts": "كل القطع",
+  "Highest power first": "الأعلى استهلاكًا أولًا",
+  "Rated TDP (W)": "TDP المعلن (واط)",
+  "Gaming draw (W)": "الاستهلاك في الألعاب (واط)",
+  "Peak with transients (W)": "الذروة مع الارتفاعات المؤقتة (واط)",
+  "Recommended PSU (W)": "مزود الطاقة الموصى به (واط)",
+  "Hottest CPU": "أعلى معالج استهلاكًا",
+  "Hottest GPU": "أعلى كرت استهلاكًا",
+  "GPUs at #W or more": "كروت شاشة 300 واط أو أكثر",
+  "want an ATX #.x unit with a native #-pin cable": "تحتاج مزود ATX 3.x بكابل 16-pin أصلي",
+  "No part matches that name.": "مفيش قطعة بهذا الاسم.",
+  "none in this filter": "لا شيء في هذا الفلتر",
+  "# processors, # graphics cards": "# معالج، # كرت شاشة",
+  "Rated TDP is the vendor figure from the catalog. The other columns are rules on top of it, not measurements: a CPU draws about #% of its TDP in a gaming load, a GPU about #%, and a GPU's peak adds the #% transient allowance the compatibility layer already uses. The catalog does not record PPT or PL# so a processor's peak stays at its rated TDP rather than guessing above it.": "الـ TDP المعلن رقم الشركة المصنّعة في الكتالوج. الأعمدة التانية قواعد مبنية عليه مش قياسات: المعالج بيسحب نحو 85% من الـ TDP بتاعه في حمل الألعاب، والكرت نحو 90%، وذروة الكرت بتزوّد نسبة 15% للارتفاعات المؤقتة اللي طبقة التوافق بتستخدمها أصلًا. الكتالوج مش مسجّل PPT ولا PL2، فذروة المعالج بتفضل عند الـ TDP المعلن بدل ما نخمّن فوقه.",
+  "Recommended PSU pairs each part with a # W graphics card for processors and a # W processor for graphics cards, so it is a floor for a whole build, not a verdict on the part on its own.": "مزود الطاقة الموصى به بيجمع كل قطعة مع كرت شاشة 150 واط في حالة المعالجات ومع معالج 120 واط في حالة الكروت، فهو حد أدنى لتجميعة كاملة مش حكم على القطعة لوحدها."
+});

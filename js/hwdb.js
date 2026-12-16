@@ -326,6 +326,73 @@
     draw();
   }
 
+  // ---------- power draw database ----------
+  // Rated TDP is the vendor figure the catalog records. The draw columns are
+  // the rules the Power tab already uses, applied to one part at a time:
+  // 85% of TDP for a CPU in a gaming load, 90% for a GPU, and the compat
+  // layer's transient allowance above a GPU's rated power. Nothing here is a
+  // measurement, and the catalog does not record PPT or PL2, so a CPU's peak
+  // column stays at its rated TDP instead of guessing above it.
+  function powerTab(box) {
+    var c = COMPAT.psu;
+    var st = ui.get("hwdb.power", { type: "all", q: "", byName: false });
+    var P = ui.panel("Power draw database", "rated TDP and estimated draw for every CPU and GPU");
+    box.appendChild(P);
+    var list = el("div"); P.appendChild(list);
+
+    function rowsOf() {
+      var out = [];
+      if (st.type !== "gpu") BCP.cpus.items.forEach(function (x) {
+        out.push({ name: x.name, type: "Processor", tdp: x.tdpW, game: Math.round(x.tdpW * 0.85), peak: x.tdpW, psu: BCP.engine.recommendedPsuW(x.tdpW, 150) });
+      });
+      if (st.type !== "cpu") BCP.gpus.items.forEach(function (x) {
+        out.push({ name: x.name, type: "Graphics card", tdp: x.tdpW, game: Math.round(x.tdpW * 0.9), peak: Math.round(x.tdpW * c.gpuSpikeFactor), psu: BCP.engine.recommendedPsuW(120, x.tdpW) });
+      });
+      var q = (st.q || "").toLowerCase();
+      if (q) out = out.filter(function (r) { return r.name.toLowerCase().indexOf(q) >= 0; });
+      out.sort(st.byName
+        ? function (a, b) { return a.name.localeCompare(b.name); }
+        : function (a, b) { return b.tdp - a.tdp || a.name.localeCompare(b.name); });
+      return out;
+    }
+
+
+    function results(h) {
+      h.innerHTML = "";
+      var all = rowsOf();
+      var cpus = all.filter(function (r) { return r.type === "Processor"; });
+      var gpus = all.filter(function (r) { return r.type === "Graphics card"; });
+      var hotC = cpus.slice().sort(function (a, b) { return b.tdp - a.tdp; })[0];
+      var hotG = gpus.slice().sort(function (a, b) { return b.tdp - a.tdp; })[0];
+      var over = gpus.filter(function (r) { return r.tdp >= 300; }).length;
+      stats(h, [
+        ["Parts listed", String(all.length), cpus.length + " processors, " + gpus.length + " graphics cards"],
+        ["Hottest CPU", hotC ? hotC.tdp + "W" : "-", hotC ? hotC.name : "none in this filter"],
+        ["Hottest GPU", hotG ? hotG.tdp + "W" : "-", hotG ? hotG.name : "none in this filter"],
+        ["GPUs at 300W or more", String(over), "want an ATX 3.x unit with a native 16-pin cable"]
+      ]);
+      if (!all.length) { h.appendChild(ui.note("No part matches that name.")); return; }
+      table(h, ["Part", "Type", "Rated TDP (W)", "Gaming draw (W)", "Peak with transients (W)", "Recommended PSU (W)"],
+        all.map(function (r) { return [r.name, r.type, r.tdp, r.game, r.peak, r.psu]; }));
+      h.appendChild(ui.note("Rated TDP is the vendor figure from the catalog. The other columns are rules on top of it, not measurements: a CPU draws about 85% of its TDP in a gaming load, a GPU about 90%, and a GPU's peak adds the 15% transient allowance the compatibility layer already uses. The catalog does not record PPT or PL2, so a processor's peak stays at its rated TDP rather than guessing above it."));
+      h.appendChild(ui.note("Recommended PSU pairs each part with a 150 W graphics card for processors and a 120 W processor for graphics cards, so it is a floor for a whole build, not a verdict on the part on its own."));
+    }
+
+    function draw() {
+      list.innerHTML = "";
+      pillRow(list, null, [["all", "All parts"], ["cpu", "CPUs"], ["gpu", "GPUs"]], st.type, function (v) { st.type = v; ui.set("hwdb.power", st); draw(); });
+      var row = el("div", "cmp-controls");
+      var q = el("input"); q.type = "search"; q.className = "sm-q"; q.placeholder = "Filter by name"; q.value = st.q;
+      q.addEventListener("input", function () { st.q = q.value; ui.set("hwdb.power", st); results(host); });
+      row.appendChild(ui.field("Name", q));
+      row.appendChild(ui.field("Sort", ui.select([["power", "Highest power first"], ["name", "Name"]], st.byName ? "name" : "power", function (v) { st.byName = v === "name"; ui.set("hwdb.power", st); draw(); })));
+      list.appendChild(row);
+      var host = el("div"); list.appendChild(host);
+      results(host);
+    }
+    draw();
+  }
+
   BCP.addHub({
     key: "hwdb", label: "Hardware DB", before: "dash",
     title: "Hardware database.",
@@ -335,7 +402,8 @@
       { id: "memory", label: "Memory fit", render: memoryTab },
       { id: "pcie", label: "PCIe slots", render: pcieTab },
       { id: "cases", label: "Cases", render: casesTab },
-      { id: "timeline", label: "Release calendar", render: timelineTab }
+      { id: "timeline", label: "Release calendar", render: timelineTab },
+      { id: "power", label: "Power draw", render: powerTab }
     ]
   });
 
