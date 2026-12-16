@@ -385,7 +385,9 @@
       var q = el("input"); q.type = "search"; q.className = "sm-q"; q.placeholder = "Filter by name"; q.value = st.q;
       q.addEventListener("input", function () { st.q = q.value; ui.set("hwdb.power", st); results(host); });
       row.appendChild(ui.field("Name", q));
-      row.appendChild(ui.field("Sort", ui.select([["power", "Highest power first"], ["name", "Name"]], st.byName ? "name" : "power", function (v) { st.byName = v === "name"; ui.set("hwdb.power", st); draw(); })));
+      var sf = ui.field("Sort", ui.select([["power", "Highest power first"], ["name", "Name"]], st.byName ? "name" : "power", function (v) { st.byName = v === "name"; ui.set("hwdb.power", st); draw(); }));
+      sf.style.maxWidth = "260px";
+      row.appendChild(sf);
       list.appendChild(row);
       var host = el("div"); list.appendChild(host);
       results(host);
