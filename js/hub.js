@@ -27,7 +27,14 @@
     },
     stat: function (k, v, cls) { var d = ui.el("div", "pw-stat"); d.appendChild(ui.el("small", null, k)); var s = ui.el("strong", cls || "", v); d.appendChild(s); return d; },
     bar: function (pct, cls) { var b = ui.el("div", "rv-bar"); var f = ui.el("div", "rv-fill " + (cls || "")); f.style.width = Math.max(0, Math.min(100, pct)) + "%"; b.appendChild(f); return b; },
-    panel: function (title, sub) { var p = ui.el("section", "panel"); var h = ui.el("h2", null, title); if (sub) h.appendChild(ui.el("small", "h-sub", sub)); p.appendChild(h); return p; },
+    panel: function (title, sub) {
+      var p = ui.el("section", "panel"), h = ui.el("h2", null, title);
+      // A separator keeps the heading and its qualifier from running together as
+      // one sentence, which reads as a grammar mistake in Arabic and as a run-on
+      // in English.
+      if (sub) { h.appendChild(ui.el("span", "h-sep", "\u00b7")); h.appendChild(ui.el("small", "h-sub", sub)); }
+      p.appendChild(h); return p;
+    },
     note: function (t) { return ui.el("p", "muted cmp-note", t); },
     download: function (name, text, type) {
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type || "text/plain" })); a.download = name;
