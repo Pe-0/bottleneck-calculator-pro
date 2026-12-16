@@ -179,10 +179,14 @@
       if (!rows.length) wrap.appendChild(ui.note("No parts match those filters."));
       // Whole sentences, with the numbers in a fixed place, so the Arabic key
       // can match the sentence instead of leaving English around the numbers.
-      count.textContent = rows.length + " of " + items.length + " parts match.";
-      if (rows.length > 40) count.textContent += " First 40 shown.";
+      // One sentence per node, so the Arabic dictionary can translate each
+      // whole sentence instead of a run of them joined with numbers.
+      count.innerHTML = "";
+      function part(txt) { var s = el("span"); s.textContent = txt; count.appendChild(s); }
+      part(rows.length + " of " + items.length + " parts match.");
+      if (rows.length > 40) part("First 40 shown.");
       var priced = rows.filter(function (x) { return priceOf(x) != null; }).map(function (x) { return priceOf(x); });
-      if (priced.length) count.textContent += " Cheapest " + ui.usd(Math.min.apply(null, priced)) + ", dearest " + ui.usd(Math.max.apply(null, priced)) + ".";
+      if (priced.length) part("Cheapest " + ui.usd(Math.min.apply(null, priced)) + " and dearest " + ui.usd(Math.max.apply(null, priced)) + ".");
     }
     q.addEventListener("input", function () { st.q = q.value; ui.set("sp." + title, st); list(); }); list();
     box.appendChild(ui.note("These fields are derived from the architecture or platform by rules, not looked up per model. Confidence is medium. Confirm the exact model on the vendor page. Core specs (cores, clocks, TDP, memory size) come from the catalog."));

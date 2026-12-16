@@ -334,7 +334,7 @@ select:hover, select:focus { border-color: var(--accent); outline: none; }
 .cmp-val.best .cmp-text { color: var(--accent-2); font-weight: 700; }
 .cmp-val.best .cmp-text::after { content: " ✓"; }
 .cmp-bar { display: block; margin-top: 4px; width: 100%; }
-.cmp-note { font-size: 0.82rem; margin-top: 14px; }
+.cmp-note { font-size: 0.82rem; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 0 0.45em; }
 .cmp-table { overflow-x: auto; }
 
 /* ============ Value rankings ============ */

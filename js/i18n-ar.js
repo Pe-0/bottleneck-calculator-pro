@@ -1843,6 +1843,9 @@ window.I18N && window.I18N.add({
   "Capacity at least (GB)": "السعة على الأقل (جيجا)", "Watts at least": "الواط على الأقل",
   "No parts match those filters.": "مفيش قطع مطابقة للفلاتر دي.",
   "# of # parts match.": "مطابق: # من # قطعة.",
-  " First 40 shown.": " أول 40 معروضة.",
-  " Cheapest #, dearest #.": " الأرخص #، الأغلى #."
+});
+
+window.I18N && window.I18N.add({
+  "First 40 shown.": "أول 40 معروضة.",
+  "Cheapest $# and dearest $#.": "الأرخص $# والأغلى $#."
 });
