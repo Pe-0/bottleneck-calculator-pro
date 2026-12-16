@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 691 live · 🚧 21 in progress · ⏳ 3533 not started**
+**4245 features total: ✅ 694 live · 🚧 21 in progress · ⏳ 3530 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -463,9 +463,9 @@ _Parked with the marketplace (depends on live price/stock APIs)._
 - ✅ Missing Component Detection
 - ✅ Component Availability Checker
 - ✅ Build Price Calculator
-- ⏳ Cheapest Compatible Build
-- ⏳ Best Value Build
-- ⏳ Price-Optimized Build
+- ✅ Cheapest Compatible Build
+- ✅ Best Value Build
+- ✅ Price-Optimized Build
 - ⏳ Seller Price Comparison
 - 🚧 Multi-Store Price Comparison
 - ✅ Lowest Price Finder
