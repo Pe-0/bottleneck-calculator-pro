@@ -1629,3 +1629,8 @@ window.I18N && window.I18N.add({
   "Check case clearance, power plugs, PCIe lanes, BIOS needs, fan headers and display connections for the build in the Calculator.": "افحص مساحة العلبة وفيشات الباور ومسارات PCIe واحتياج BIOS ومنافذ المراوح ووصلات الشاشة لتجميعة الحاسبة.",
   "Will it all fit?": "هل كله هيركب؟"
 });
+
+window.I18N && window.I18N.add({
+  "Fit check": "فحص التوافق", "PCIe lanes": "مسارات PCIe", "Fans and headers": "المراوح والمنافذ",
+  "Displays": "الشاشات", "BIOS": "BIOS"
+});
