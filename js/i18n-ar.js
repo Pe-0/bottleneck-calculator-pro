@@ -1791,3 +1791,7 @@ window.I18N && window.I18N.add({
   "16 lanes for graphics, PCIe 2.0 or 3.0. No NVMe support on most boards.": "16 مسار لكرت الشاشة، PCIe 2.0 أو 3.0. مفيش دعم NVMe في معظم اللوحات.",
   "The graphics slot runs from the chipset on this platform. No NVMe support.": "منفذ كرت الشاشة شغال من الشرائح على المنصة دي. مفيش دعم NVMe."
 });
+
+window.I18N && window.I18N.add({
+  "Fan headers": "منافذ المراوح"
+});
