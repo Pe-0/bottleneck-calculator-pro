@@ -1591,3 +1591,35 @@ window.I18N && window.I18N.add({
   "Shops in stock, summed across entries": "متاجر متوفر فيها، مجموع على المدخلات",
   "The shops figure is a sum over entries, so the same shop can be counted once per entry; it is not a count of distinct shops. Days in stock is how many days of the week the feed saw the entry available. Retailers, shops and products are counts at the end of the week, for the whole entry: where Products behind it is above one, the counts cover that group rather than one exact model. This is a weekly snapshot, not live stock, and it cannot tell you whether a specific card is on a shelf right now.": "رقم المتاجر مجموع على المدخلات، فالمتجر الواحد ممكن يتعدّ مرة لكل مدخل؛ وهو مش عدد متاجر مختلفة. أيام التوفر هي كام يوم في الأسبوع التغذية شافت المدخل متوفر. أعداد المتاجر والمنتجات في آخر الأسبوع وللمدخل كله: لما خانة منتجات ورا الرقم تبقى أكبر من واحد، الأعداد دي بتغطي المجموعة مش موديل واحد بالظبط. دي لقطة أسبوعية مش مخزون لحظي، ومش هتقولك إن كرت معين على الرف دلوقتي."
 });
+
+window.I18N && window.I18N.add({
+  "Completeness": "الاكتمال", "no priced week": "مفيش أسبوع مسعّر",
+  "Missing component detection": "كشف القطع الناقصة", "what a working build still needs": "التجميعة الشغالة لسه محتاجة إيه",
+  "Slots checked": "خانات مفحوصة", "Filled": "مكتملة", "Missing": "ناقصة",
+  "Processor is missing": "المعالج ناقص", "Graphics card is missing": "كرت الشاشة ناقص", "Motherboard is missing": "اللوحة الأم ناقصة",
+  "Memory is missing": "الذاكرة ناقصة", "Storage is missing": "التخزين ناقص", "Power supply is missing": "مزود الطاقة ناقص",
+  "CPU cooler is missing": "مبرّد المعالج ناقص", "Case is missing": "العلبة ناقصة",
+  "Every slot is filled": "كل الخانات مكتملة",
+  "The build has a processor, graphics card, board, memory, storage, power supply, cooler and case.": "التجميعة فيها معالج وكرت شاشة ولوحة وذاكرة وتخزين ومزود طاقة ومبرّد وعلبة.",
+  "Nothing runs without one.": "مفيش حاجة بتشتغل من غيرها.",
+  "No display output unless the processor has integrated graphics.": "مفيش مخرج شاشة إلا لو المعالج فيه رسوميات مدمجة.",
+  "Nothing mounts or connects without a board.": "مفيش تركيب أو توصيل من غير لوحة.",
+  "The system will not boot without at least one module.": "الجهاز مش هيقلع من غير موديول واحد على الأقل.",
+  "The machine has nowhere to install an operating system.": "الجهاز مفيهوش مكان يتحط عليه نظام التشغيل.",
+  "Nothing powers on.": "مفيش حاجة هتشتغل بالكهرباء.",
+  "A retail boxed CPU may include one; a tray or OEM chip does not.": "المعالج العلبة التجارية ممكن ييجي معاه مبرد؛ الشريحة Tray أو OEM لأ.",
+  "Parts can run outside a case, but nothing holds or cools them as a system.": "القطع ممكن تشتغل بره العلبة، بس مفيش حاجة بتشيلها أو تبردها كنظام.",
+  "A slot counts as filled when the Calculator has a part selected for it. This check does not judge whether the parts suit each other: the Fit check and the other tabs in this lab do that.": "الخانة بتتحسب مكتملة لما تكون فيه قطعة مختارة لها في الحاسبة. الفحص ده مش بيحكم إن القطع مناسبة لبعضها: فحص التوافق وباقي التبويبات في المختبر بتعمل كده.",
+  "Selected but worth a second look": "مختارة بس محتاجة نظرة تانية", "parts that are present yet may not do the job": "قطع موجودة بس ممكن متعملش الشغل",
+  "Cooler rating below the processor": "تصنيف المبرد أقل من المعالج", "Memory type mismatch": "نوع الذاكرة مش مطابق",
+  "Power supply below the recommendation": "مزود الطاقة أقل من الموصى به", "No cooler selected": "مفيش مبرد مختار",
+  "Nothing flagged": "مفيش حاجة متحفظ عليها",
+  "Every selected part matches the others on the checks this lab can make.": "كل قطعة مختارة مطابقة للتانية في الفحوصات اللي المختبر يقدر يعملها.",
+  "These are the mismatches the catalog can catch from the fields it stores. A part the catalog does not record in detail cannot be checked.": "دي التعارضات اللي الكتالوج يقدر يلقطها من الحقول اللي بيخزنها. أي قطعة مش مسجلة بتفصيل مش ممكن تتفحص.",
+  "Component availability checker": "فاحص توفر القطع", "what the weekly feed saw in stock for the parts in this build": "التغذية الأسبوعية شافت إيه متوفر لقطع التجميعة دي",
+  "Parts in the build": "قطع في التجميعة", "With feed data": "عندها بيانات في التغذية",
+  "not in the feed": "مش في التغذية",
+  "Days in stock is how many days of the week the feed saw the entry available; shops and retailers are counts at the end of the week. Where Products behind it is above one the entry covers a group of products, so the counts describe that group rather than one exact model. This is a weekly snapshot, not live stock: it cannot tell you whether a specific part is on a shelf right now.": "أيام التوفر هي كام يوم في الأسبوع التغذية شافت المدخل متوفر؛ وأعداد المتاجر في آخر الأسبوع. لما خانة منتجات ورا الرقم تبقى أكبر من واحد، المدخل بيغطي مجموعة منتجات، فالأعداد بتوصف المجموعة مش موديل واحد بالظبط. دي لقطة أسبوعية مش مخزون لحظي: مش هتقولك إن قطعة معينة على الرف دلوقتي.",
+  "Coolers are not in the price feed, so they do not appear here.": "المبردات مش في تغذية الأسعار، فمش ظاهرة هنا.",
+  "The weekly price feed did not load, so availability cannot be read.": "تغذية الأسعار الأسبوعية محمّلتش، فالتوفر مش مقروء."
+});

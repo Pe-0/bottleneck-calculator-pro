@@ -272,6 +272,88 @@
   }
 
   BCP.fitChecks = fitChecks;
+
+  // ---------- completeness ----------
+  // Checks every slot a build needs and says what is missing or unusable. It
+  // reads only the selection and the catalog fields, so a missing part is
+  // reported as missing rather than assumed.
+  function rComplete(box) {
+    var s = sel();
+    var P = ui.panel("Missing component detection", "what a working build still needs");
+    box.appendChild(P);
+    var SLOTS = [
+      ["cpu", "Processor", s.cpu, "Nothing runs without one."],
+      ["gpu", "Graphics card", s.gpu, "No display output unless the processor has integrated graphics."],
+      ["mobo", "Motherboard", s.mobo, "Nothing mounts or connects without a board."],
+      ["ram", "Memory", s.ram, "The system will not boot without at least one module."],
+      ["storage", "Storage", s.storage, "The machine has nowhere to install an operating system."],
+      ["psu", "Power supply", s.psu, "Nothing powers on."],
+      ["cooler", "CPU cooler", s.cooler, "A retail boxed CPU may include one; a tray or OEM chip does not."],
+      ["case_", "Case", s.case_, "Parts can run outside a case, but nothing holds or cools them as a system."]
+    ];
+    var missing = SLOTS.filter(function (x) { return !x[2]; });
+    var g = el("div", "pw-stats");
+    g.appendChild(ui.stat("Slots checked", String(SLOTS.length)));
+    g.appendChild(ui.stat("Filled", String(SLOTS.length - missing.length), missing.length ? "mid" : "good"));
+    g.appendChild(ui.stat("Missing", String(missing.length), missing.length ? "bad" : "good"));
+    P.appendChild(g);
+    var ul = el("ul", "warn-list");
+    if (!missing.length) row(ul, "good", "Every slot is filled", "The build has a processor, graphics card, board, memory, storage, power supply, cooler and case.");
+    else missing.forEach(function (x) { row(ul, "bad", x[1] + " is missing", x[3]); });
+    P.appendChild(ul);
+    P.appendChild(ui.note("A slot counts as filled when the Calculator has a part selected for it. This check does not judge whether the parts suit each other: the Fit check and the other tabs in this lab do that."));
+
+    if (s.cpu && s.gpu) {
+      var U = ui.panel("Selected but worth a second look", "parts that are present yet may not do the job");
+      box.appendChild(U);
+      var items = [];
+      if (s.cooler && s.cpu.tdpW && s.cooler.tdpRatingW && s.cooler.tdpRatingW < s.cpu.tdpW) items.push(["bad", "Cooler rating below the processor", s.cooler.name + " is rated " + s.cooler.tdpRatingW + " W against a " + s.cpu.tdpW + " W processor. It will run, but it may throttle under a long load."]);
+      if (s.ram && s.mobo && s.ram.type !== s.mobo.ramType) items.push(["bad", "Memory type mismatch", s.ram.type + " memory in a board that takes " + s.mobo.ramType + ". The system will not post."]);
+      if (s.psu && s.cpu && s.gpu) { var need = recPsu(s); if (s.psu.wattageW < need) items.push(["bad", "Power supply below the recommendation", s.psu.wattageW + " W against a recommended " + need + " W for this processor and card."]); }
+      if (!s.cpu.mobile && !s.cooler) items.push(["mid", "No cooler selected", "If the processor came as a retail box it includes one; a tray chip does not."]);
+      if (!items.length) items.push(["good", "Nothing flagged", "Every selected part matches the others on the checks this lab can make."]);
+      list(U, items);
+      U.appendChild(ui.note("These are the mismatches the catalog can catch from the fields it stores. A part the catalog does not record in detail cannot be checked."));
+    }
+  }
+
+  // ---------- availability of the current build ----------
+  function rAvail(box) {
+    var s = sel(), PL = BCP.pricesLive;
+    var P = ui.panel("Component availability checker", "what the weekly feed saw in stock for the parts in this build");
+    box.appendChild(P);
+    if (!PL || !PL.meta) { P.appendChild(ui.note("The weekly price feed did not load, so availability cannot be read.")); return; }
+    var MAP = [["cpu", "Processor", s.cpu], ["gpu", "Graphics card", s.gpu], ["mobo", "Motherboard", s.mobo], ["ram", "Memory", s.ram], ["ssd", "Storage", s.storage], ["psu", "Power supply", s.psu], ["pcase", "Case", s.case_]];
+    var rows = [], have = 0;
+    MAP.forEach(function (m) {
+      if (!m[2]) return;
+      var r = (PL[m[0]] || {})[m[2].id];
+      if (r) have++;
+      rows.push([m[1], m[2].name,
+        r && r.days_in_stock != null ? r.days_in_stock + " of 7" : "not in the feed",
+        r && r.shops_in_stock_end != null ? r.shops_in_stock_end : "-",
+        r && r.retailers_in_stock_end != null ? r.retailers_in_stock_end : "-",
+        r && r.products_tracked != null ? r.products_tracked : "-"]);
+    });
+    if (!rows.length) { P.appendChild(ui.note("Pick parts in the Calculator first.")); return; }
+    var g = el("div", "pw-stats");
+    g.appendChild(ui.stat("Parts in the build", String(rows.length)));
+    g.appendChild(ui.stat("With feed data", String(have), have === rows.length ? "good" : "mid"));
+    g.appendChild(ui.stat("Week", PL.meta.week));
+    P.appendChild(g);
+    var t = el("table", "cmp-table lab-table"), h = el("tr");
+    ["Part", "In the build", "Days in stock", "Shops", "Retailers", "Products behind it"].forEach(function (x) { h.appendChild(el("th", null, x)); });
+    t.appendChild(h);
+    rows.forEach(function (r) {
+      var tr = el("tr"); tr.appendChild(el("th", null, r[0]));
+      r.slice(1).forEach(function (c) { var td = el("td"); td.appendChild(el("span", "ltr", String(c))); tr.appendChild(td); });
+      t.appendChild(tr);
+    });
+    var w = el("div", "lab-scroll"); w.appendChild(t); P.appendChild(w);
+    P.appendChild(ui.note("Days in stock is how many days of the week the feed saw the entry available; shops and retailers are counts at the end of the week. Where Products behind it is above one the entry covers a group of products, so the counts describe that group rather than one exact model. This is a weekly snapshot, not live stock: it cannot tell you whether a specific part is on a shelf right now."));
+    P.appendChild(ui.note("Coolers are not in the price feed, so they do not appear here."));
+  }
+
   BCP.addHub({
     key: "fit", label: "Compat Lab", before: "dash", title: "Will it all fit?",
     intro: "Check case clearance, power plugs, PCIe lanes, BIOS needs, fan headers and display connections for the build in the Calculator.",
@@ -280,7 +362,9 @@
       { id: "lanes", label: "PCIe lanes", render: rLanes },
       { id: "bios", label: "BIOS", render: rBios },
       { id: "headers", label: "Fans and headers", render: rHeaders },
-      { id: "display", label: "Displays", render: rDisplay }
+      { id: "display", label: "Displays", render: rDisplay },
+      { id: "complete", label: "Completeness", render: rComplete },
+      { id: "avail", label: "Availability", render: rAvail }
     ]
   });
 })();

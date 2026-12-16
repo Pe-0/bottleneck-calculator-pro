@@ -469,10 +469,10 @@
       var per = weeks.map(function (w) { var v = weekVals(c.key, w); return { w: w, n: v.length, m: v.length ? medianOf(v) : null }; });
       perCat[c.key] = per;
       var first = per.filter(function (x) { return x.m != null; })[0], last = per.slice().reverse().filter(function (x) { return x.m != null; })[0];
-      if (!first || !last) { rows.push([c.label, "-", "-", "-", "none priced"]); return; }
+      if (!first || !last) { rows.push([c.label, "-", "-", "-", "no priced week"]); return; }
       var chg = (last.m - first.m) / first.m * 100;
       var counts = per.map(function (x) { return x.n; });
-      rows.push([c.label, ui.usd(Math.round(first.m)) + " (" + first.w + ")", ui.usd(Math.round(last.m)) + " (" + last.w + ")", pct(chg), Math.min.apply(null, counts) + " to " + Math.max.apply(null, counts)]);
+      rows.push([c.label, ui.usd(Math.round(first.m)) + " (" + first.w + ")", ui.usd(Math.round(last.m)) + " (" + last.w + ")", pct(chg), Math.min.apply(null, counts) + " - " + Math.max.apply(null, counts)]);
     });
     table(P, ["Category", "First week median", "Last week median", "Change", "Parts priced per week"], rows);
     P.appendChild(ui.note("Each figure is the median of the weekly floor prices the feed published that week for that category. The set of parts the feed prices changes from week to week, so this is a market-level view, not a fixed basket followed like for like, and a category whose mix shifts can move without any single part changing."));
