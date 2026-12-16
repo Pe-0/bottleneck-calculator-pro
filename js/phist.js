@@ -445,6 +445,93 @@
     draw();
   }
 
+
+  // ---------- 7. market trends ----------
+  // Medians of the weekly floor prices per category. The set of parts the feed
+  // prices can change week to week, so this is a market-level view rather than
+  // a fixed basket, and the sheet says so.
+  function medianOf(list) {
+    var a = list.slice().sort(function (x, y) { return x - y; }), n = a.length;
+    if (!n) return null;
+    return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+  }
+  function trendsTab(box) {
+    var P = ui.panel("Market trend analysis", "the median weekly floor price of each category, week by week");
+    box.appendChild(P);
+    var weeks = PL.meta.weeksInHistory || [], hist = PL.history || {};
+    function weekVals(catKey, w) {
+      var h = hist[catKey] || {}, out = [];
+      Object.keys(h).forEach(function (id) { (h[id] || []).forEach(function (pt) { if (pt[0] === w && pt[1] != null) out.push(pt[1]); }); });
+      return out;
+    }
+    var rows = [], perCat = {};
+    CATS.forEach(function (c) {
+      var per = weeks.map(function (w) { var v = weekVals(c.key, w); return { w: w, n: v.length, m: v.length ? medianOf(v) : null }; });
+      perCat[c.key] = per;
+      var first = per.filter(function (x) { return x.m != null; })[0], last = per.slice().reverse().filter(function (x) { return x.m != null; })[0];
+      if (!first || !last) { rows.push([c.label, "-", "-", "-", "none priced"]); return; }
+      var chg = (last.m - first.m) / first.m * 100;
+      var counts = per.map(function (x) { return x.n; });
+      rows.push([c.label, ui.usd(Math.round(first.m)) + " (" + first.w + ")", ui.usd(Math.round(last.m)) + " (" + last.w + ")", pct(chg), Math.min.apply(null, counts) + " to " + Math.max.apply(null, counts)]);
+    });
+    table(P, ["Category", "First week median", "Last week median", "Change", "Parts priced per week"], rows);
+    P.appendChild(ui.note("Each figure is the median of the weekly floor prices the feed published that week for that category. The set of parts the feed prices changes from week to week, so this is a market-level view, not a fixed basket followed like for like, and a category whose mix shifts can move without any single part changing."));
+
+    var D = ui.panel("Week by week", "the median for the category you pick");
+    box.appendChild(D);
+    var st = ui.get("ph.trend", { cat: "gpu" });
+    var host = el("div"); D.appendChild(host);
+    pillRow(D, CATS.map(function (c) { return [c.key, c.label]; }), st.cat, function (v) { st.cat = v; ui.set("ph.trend", st); draw(); });
+    function draw() {
+      host.innerHTML = "";
+      var per = perCat[st.cat] || [], have = per.filter(function (x) { return x.m != null; });
+      if (!have.length) { host.appendChild(ui.note("The feed has no priced week for this category.")); return; }
+      var series = have.map(function (x) { return [x.w, Math.round(x.m)]; });
+      chart(host, series, "Median weekly floor price across the parts the feed priced that week.");
+      table(host, ["Week", "Median", "Parts priced"], per.map(function (x) { return [x.w, x.m == null ? "-" : ui.usd(Math.round(x.m)), x.n]; }));
+      host.appendChild(ui.note("A week with no median means the feed published nothing for that category in that week."));
+    }
+    draw();
+  }
+
+  // ---------- 8. availability tracker ----------
+  // The feed reports how many days an entry was in stock, how many retailers
+  // and shops carried it, and how many retail products sit behind the entry.
+  // It is a weekly snapshot, not live stock, and the counts belong to the
+  // whole group rather than one exact model.
+  function availTab(box) {
+    var st = ui.get("ph.av", { cat: "gpu" });
+    var P = ui.panel("Availability tracker", "what the weekly feed saw in stock, category by category");
+    box.appendChild(P);
+    var host = el("div"); P.appendChild(host);
+    function draw() {
+      host.innerHTML = "";
+      pillRow(host, CATS.map(function (c) { return [c.key, c.label]; }), st.cat, function (v) { st.cat = v; ui.set("ph.av", st); draw(); });
+      var recs = PL[st.cat] || {}, ids = Object.keys(recs);
+      if (!ids.length) { host.appendChild(ui.note("The feed priced nothing in this category.")); return; }
+      var days = ids.map(function (i) { return recs[i].days_in_stock; }).filter(function (v) { return v != null; });
+      var shops = ids.map(function (i) { return recs[i].shops_in_stock_end; }).filter(function (v) { return v != null; });
+      stats(host, [
+        ["Entries priced", ids.length],
+        ["In stock all week", days.filter(function (v) { return v === 7; }).length],
+        ["Median days in stock", days.length ? medianOf(days) : "-"],
+        ["Shops in stock, total", shops.length ? Math.round(shops.reduce(function (a, b) { return a + b; }, 0)) : "-"]
+      ]);
+      var rows = ids.map(function (i) {
+        var r = recs[i];
+        return [nameOf(cat(st.cat), i), r.days_in_stock == null ? "-" : r.days_in_stock + " of 7",
+          r.retailers_in_stock_end == null ? "-" : r.retailers_in_stock_end,
+          r.shops_in_stock_end == null ? "-" : r.shops_in_stock_end,
+          r.products_in_stock_end == null ? "-" : r.products_in_stock_end,
+          r.products_tracked == null ? "-" : r.products_tracked];
+      }).sort(function (a, b) { return String(a[0]) < String(b[0]) ? -1 : 1; });
+      table(host, ["Part", "Days in stock", "Retailers", "Shops", "Products in stock", "Products behind it"], rows);
+      host.appendChild(ui.note("Days in stock is how many days of the week the feed saw the entry available. Retailers, shops and products are counts at the end of the week, for the whole entry: where Products behind it is above one, the counts cover that group rather than one exact model. This is a weekly snapshot, not live stock, and it cannot tell you whether a specific card is on a shelf right now."));
+      host.appendChild(ui.note("Week: " + PL.meta.week + ". Data: " + PL.meta.attribution + " (" + PL.meta.license + ")."));
+    }
+    draw();
+  }
+
   BCP.addHub({
     key: "phist", label: "Price history", before: "dash",
     title: "Price history.",
@@ -455,7 +542,9 @@
       { id: "build", label: "Build total", render: buildTab },
       { id: "coverage", label: "Coverage", render: coverageTab },
       { id: "deals", label: "Discounts", render: dealsTab },
-      { id: "lowest", label: "Lowest price", render: lowestTab }
+      { id: "lowest", label: "Lowest price", render: lowestTab },
+      { id: "trends", label: "Market trends", render: trendsTab },
+      { id: "avail", label: "Availability", render: availTab }
     ]
   });
 })();

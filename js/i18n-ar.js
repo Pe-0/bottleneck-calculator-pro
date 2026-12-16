@@ -1567,3 +1567,22 @@ window.I18N && window.I18N.add({
   "Products behind it is how many retail products the feed grouped under that entry. Where the number is above one, the price is the floor across that group, not the price of one exact model. Graphics cards carry a median of about thirty products per entry, so read their prices as a class floor.": "خانة منتجات ورا الرقم ده بتقول التغذية جمعت كام منتج تجزئة تحت المدخل ده. لما الرقم يبقى أكبر من واحد، السعر هو أقل سعر في المجموعة دي، مش سعر موديل واحد بالظبط. كروت الشاشة عندها وسيط حوالي تلاتين منتج لكل مدخل، فاقرا أسعارها كأقل سعر للفئة.",
   "Prices are the weekly floor for the week in the header, not live quotes. Cheapest at is the store where the feed found the lowest in-stock price. The feed publishes one floor price per entry rather than a price for every store, so a full per-store comparison cannot be built from it; the link opens the feed's own product page where it has one.": "الأسعار هي أقل سعر في الأسبوع اللي في العنوان، مش عروض لحظية. أرخص عند هو المتجر اللي التغذية لقت فيه أقل سعر متوفر. التغذية بتنشر أقل سعر واحد لكل مدخل مش سعر لكل متجر، فمينفعش نبني مقارنة كاملة بين المتاجر منها؛ واللينك بيفتح صفحة المنتج في التغذية نفسها لو موجودة."
 });
+
+window.I18N && window.I18N.add({
+  "Market trends": "اتجاهات السوق", "Availability": "التوفر",
+  "Market trend analysis": "تحليل اتجاه السوق",
+  "the median weekly floor price of each category, week by week": "الوسيط الأسبوعي لأقل سعر في كل فئة، أسبوع بأسبوع",
+  "First week median": "وسيط أول أسبوع", "Last week median": "وسيط آخر أسبوع", "Parts priced per week": "قطع مسعّرة كل أسبوع",
+  "Each figure is the median of the weekly floor prices the feed published that week for that category. The set of parts the feed prices changes from week to week, so this is a market-level view, not a fixed basket followed like for like, and a category whose mix shifts can move without any single part changing.": "كل رقم هو وسيط أقل الأسعار الأسبوعية اللي التغذية نشرتها الأسبوع ده للفئة دي. مجموعة القطع اللي التغذية بتسعرها بتتغير من أسبوع لأسبوع، فده عرض على مستوى السوق، مش سلة ثابتة بتتابع نفس القطع، وفئة مزيجها بيتغير ممكن تتحرك من غير ما أي قطعة واحدة تتغير.",
+  "Week by week": "أسبوع بأسبوع", "the median for the category you pick": "الوسيط للفئة اللي تختارها",
+  "Week": "الأسبوع", "Median": "الوسيط", "Parts priced": "قطع مسعّرة",
+  "A week with no median means the feed published nothing for that category in that week.": "أسبوع من غير وسيط معناه إن التغذية مش ناشرة حاجة للفئة دي في الأسبوع ده.",
+  "The feed has no priced week for this category.": "التغذية مفيش عندها أسبوع مسعّر للفئة دي.",
+  "Availability tracker": "متتبع التوفر", "what the weekly feed saw in stock, category by category": "التغذية الأسبوعية شافت إيه متوفر، فئة فئة",
+  "Entries priced": "مدخلات مسعّرة", "In stock all week": "متوفر طول الأسبوع",
+  "Median days in stock": "وسيط أيام التوفر", "Shops in stock, total": "إجمالي المتاجر المتوفر فيها",
+  "Days in stock": "أيام التوفر", "Retailers": "متاجر تجزئة", "Products in stock": "منتجات متوفرة",
+  "# of #": "# من #",
+  "Days in stock is how many days of the week the feed saw the entry available. Retailers, shops and products are counts at the end of the week, for the whole entry: where Products behind it is above one, the counts cover that group rather than one exact model. This is a weekly snapshot, not live stock, and it cannot tell you whether a specific card is on a shelf right now.": "أيام التوفر هي كام يوم في الأسبوع التغذية شافت المدخل متوفر. أعداد المتاجر والمحلات والمنتجات في آخر الأسبوع وللمدخل كله: لما خانة منتجات ورا الرقم تبقى أكبر من واحد، الأعداد دي بتغطي المجموعة مش موديل واحد بالظبط. دي لقطة أسبوعية مش مخزون لحظي، ومش هتقولك إن كرت معين على الرف دلوقتي.",
+  "The feed priced nothing in this category.": "التغذية مسعرتش حاجة في الفئة دي."
+});
