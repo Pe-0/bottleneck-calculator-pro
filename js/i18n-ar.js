@@ -1638,3 +1638,49 @@ window.I18N && window.I18N.add({
 window.I18N && window.I18N.add({
   "Feed price $# is at or under your $# target (#-W#).": "سعر الخلاصة # عند هدفك # أو أقل."
 });
+
+// Compat Lab: the fit check panel, translated as whole sentences.
+// Sentences that carry numbers or part names go through patterns so the
+// number is captured and placed inside the Arabic sentence, instead of the
+// old behaviour where only the English word "of" or "for" was replaced and
+// the rest of the sentence stayed English.
+window.I18N && window.I18N.add({
+  "Board in case": "اللوحة في العلبة", "Board size": "مقاس اللوحة", "GPU length": "طول كرت الشاشة",
+  "Cooler height": "ارتفاع المبرد", "Radiator": "الرادياتير", "Cooler mounting": "تثبيت المبرد",
+  "Cooler rating": "تصنيف المبرد", "Memory type": "نوع الذاكرة", "PSU watts": "قدرة مزود الطاقة",
+  "GPU power plug": "فيشة باور الكرت", "Platform": "المنصة",
+  "Laptop and soldered platforms have no case, cooler or board to match. Physical fit checks do not apply.": "منصات اللابتوب والمنصات الملحومة مفيهاش علبة أو مبرد أو لوحة تتطابق. فحوصات التركيب الفيزيائي مش بتنطبق.",
+  "Board form factor fits the case.": "مقاس اللوحة بيدخل في العلبة.",
+  "This case does not take that board size. Pick a case that supports the board form factor.": "العلبة دي مش بتاخد مقاس اللوحة ده. اختار علبة بتدعم مقاس اللوحة.",
+  "A small board in a large case works, but leaves a lot of empty space.": "لوحة صغيرة في علبة كبيرة بتشتغل، بس بتسيب فراغ كبير.",
+  "No motherboard picked, so the board-to-case fit is not checked.": "مفيش لوحة أم مختارة، فتوافق اللوحة مع العلبة مش مفحوص.",
+  "Card length is not in the catalog for this GPU. Check the vendor page against the case limit.": "طول الكرت مش مسجل في الكتالوج للكرت ده. راجع صفحة الشركة وقارنه بحد العلبة.",
+  "The radiator is bigger than this case supports.": "الرادياتير أكبر من اللي العلبة بتدعمه.",
+  "The case supports this radiator size.": "العلبة بتدعم مقاس الرادياتير ده.",
+  "This cooler has no mounting kit for the CPU socket.": "المبرد ده مفيهوش طقم تثبيت لمقبس المعالج.",
+  "The cooler supports the CPU socket.": "المبرد بيدعم مقبس المعالج.",
+  "Cooler rating covers the CPU power rating.": "تصنيف المبرد بيغطي قدرة المعالج.",
+  "The RAM type does not match the motherboard.": "نوع الذاكرة مش مطابق للوحة الأم.",
+  "RAM type matches the motherboard.": "نوع الذاكرة مطابق للوحة الأم.",
+  "This card uses the 16-pin plug. The PSU has no native 16-pin cable, so you need the adapter from the card box and enough 8-pin outputs.": "الكرت ده بيستخدم فيشة 16 سنون. مزود الطاقة مفيهوش كابل 16 سنون أصلي، فمحتاج المحوّل اللي في علبة الكرت ومخارج 8 سنون كفاية.",
+  "The PSU has a native 16-pin cable for this card.": "مزود الطاقة عنده كابل 16 سنون أصلي للكرت ده.",
+  "The card draws from the slot only, no extra cable needed.": "الكرت بيسحب من المنفذ بس، مش محتاج كابل زيادة.",
+  "Compatibility score": "درجة التوافق", "physical fit, memory, cooling and power": "التركيب الفيزيائي والذاكرة والتبريد والطاقة",
+  "Score": "الدرجة", "Problems": "مشاكل", "Cautions": "تحذيرات",
+  "Fit and clearance": "التركيب والمساحات", "case, GPU, cooler, radiator, PSU": "العلبة والكرت والمبرد والرادياتير ومزود الطاقة",
+  "Case limits come from the catalog (vendor specs for each case class). Real cases differ a little: confirm the exact case before buying.": "حدود العلبة من الكتالوج (مواصفات الشركة لكل فئة علب). العلب الحقيقية بتختلف شوية: تأكد من العلبة بالظبط قبل الشراء.",
+  "(from the Calculator tab)": "(من تبويب الحاسبة)"
+});
+window.I18N && window.I18N.pat([
+  ["^Score starts at (.+), minus (.+) per problem and (.+) per caution\\. It is a simple rule of thumb, not a certification\\.$", "الدرجة بتبدأ من $1، ناقص $2 لكل مشكلة و$3 لكل تحذير. دي قاعدة تقريبية بسيطة، مش شهادة اعتماد."],
+  ["^The card is (.+) mm too long for this case\\.$", "الكرت أطول بـ $1 مم من العلبة دي."],
+  ["^The cooler is (.+) mm too tall for this case\\.$", "المبرد أطول بـ $1 مم من العلبة دي."],
+  ["^The cooler is rated (.+) W, below the CPU rating of (.+) W\\. Expect heat throttling\\.$", "المبرد مصنّف $1 واط، أقل من تصنيف المعالج $2 واط. توقّع خفض للأداء بسبب الحرارة."],
+  ["^Only (.+) mm to spare\\. Check the front fan or radiator position\\.$", "باقي $1 مم بس. راجع مكان المروحة الأمامية أو الرادياتير."],
+  ["^Only (.+) mm to spare\\. Tall RAM or a bent side panel can interfere\\.$", "باقي $1 مم بس. الذاكرة العالية أو باب جانبي مش عدل ممكن يعملوا مشكلة."],
+  ["^(.+) mm of clearance for the card\\.$", "مساحة $1 مم متاحة للكرت."],
+  ["^(.+) mm of clearance for the cooler\\.$", "مساحة $1 مم متاحة للمبرد."],
+  ["^The PSU gives (.+) W\\. This build wants about (.+) W\\.$", "مزود الطاقة بيدي $1 واط. التجميعة دي عايزة حوالي $2 واط."],
+  ["^The PSU gives (.+) W against about (.+) W needed\\.$", "مزود الطاقة بيدي $1 واط مقابل حوالي $2 واط مطلوبين."],
+  ["^The card typically needs (.+) x 8-pin PCIe cable\\. Confirm your PSU has that many outputs\\.$", "الكرت عادةً محتاج $1 كابل PCIe بـ 8 سنون. تأكد إن مزود الطاقة عنده نفس عدد المخارج."]
+]);
