@@ -1777,3 +1777,17 @@ window.I18N && window.I18N.pat([
   ["^(.+) displays is within what modern cards support \\(up to (.+)\\)\\.$", "$1 شاشات في حدود اللي الكروت الحديثة بتدعمه (لحد $2)."],
   ["^Each extra desktop monitor adds roughly (.+) percent GPU load in light use\\. For (.+) monitors that is about (.+) percent\\. Gaming on several screens costs far more\\.$", "كل شاشة سطح مكتب إضافية بتضيف حوالي $1 بالميّة حمل على الكرت في الاستخدام الخفيف. مع $2 شاشات ده حوالي $3 بالميّة. اللعب على كذا شاشة بيكلف أكتر بكتير."]
 ]);
+
+// Compat Lab lanes: the per-socket note and the lane-count values.
+window.I18N && window.I18N.add({
+  "1 to 2 x4 slots": "منفذ أو منفذين x4", "1 x4 slot": "منفذ x4 واحد", "chipset only": "من الشرائح بس", "none": "مفيش",
+  "Ryzen 7000 and 9000 give 28 lanes, 24 usable for devices. 16 go to the graphics slot, 4 or 8 to CPU-attached M.2, 4 to the chipset.": "Ryzen 7000 و9000 بيدّوا 28 مسار، 24 منهم قابلين للاستخدام في الأجهزة. 16 بيروحوا لمنفذ كرت الشاشة، و4 أو 8 لـ M.2 موصول بالمعالج، و4 للشرائح.",
+  "Ryzen 3000 and 5000 give 24 lanes, 20 usable for devices: 16 for graphics and 4 for one M.2. The chipset hangs off a separate x4 link.": "Ryzen 3000 و5000 بيدّوا 24 مسار، 20 منهم قابلين للاستخدام: 16 لكرت الشاشة و4 لـ M.2 واحد. الشرائح متعلقة بوصلة x4 منفصلة.",
+  "Intel 12th to 14th gen give 16 lanes for graphics and 4 for one M.2. Other drives share the chipset link.": "إنتل من الجيل 12 للـ 14 بيدّوا 16 مسار لكرت الشاشة و4 لـ M.2 واحد. الأقراص التانية بتتشارك وصلة الشرائح.",
+  "Core Ultra 200 gives 16 lanes for graphics plus 8 for two CPU-attached M.2 drives. The chipset has its own link.": "Core Ultra 200 بيدي 16 مسار لكرت الشاشة زائد 8 لقرصين M.2 موصولين بالمعالج. والشرائح ليها وصلتها.",
+  "10th and 11th gen give 16 graphics lanes plus 4 for one M.2 (PCIe 4.0 only on 11th gen with a 500-series board).": "الجيل 10 و11 بيدّوا 16 مسار لكرت الشاشة زائد 4 لـ M.2 واحد (PCIe 4.0 للجيل 11 بس مع لوحة سلسلة 500).",
+  "Older Intel desktop CPUs give 16 lanes, all for graphics. M.2 drives run through the chipset.": "معالجات إنتل المكتبية الأقدم بتدي 16 مسار، كلهم لكرت الشاشة. أقراص M.2 بتشتغل عبر الشرائح.",
+  "Older Intel desktop CPUs give 16 lanes, all for graphics. Most boards have no NVMe slot.": "معالجات إنتل المكتبية الأقدم بتدي 16 مسار، كلهم لكرت الشاشة. معظم اللوحات مفيهاش منفذ NVMe.",
+  "16 lanes for graphics, PCIe 2.0 or 3.0. No NVMe support on most boards.": "16 مسار لكرت الشاشة، PCIe 2.0 أو 3.0. مفيش دعم NVMe في معظم اللوحات.",
+  "The graphics slot runs from the chipset on this platform. No NVMe support.": "منفذ كرت الشاشة شغال من الشرائح على المنصة دي. مفيش دعم NVMe."
+});
