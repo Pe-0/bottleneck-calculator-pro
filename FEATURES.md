@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 694 live · 🚧 21 in progress · ⏳ 3530 not started**
+**4245 features total: ✅ 699 live · 🚧 21 in progress · ⏳ 3525 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -1169,22 +1169,22 @@ _Every item below is not started. Items tagged 'blocked:' wait on an external de
 - ⏳ Bottleneck Model Calibration
 
 ## 34. Advanced Hardware Compatibility (roadmap - user gap list, Nov 25)
-- ⏳ BIOS Version Compatibility
+- ✅ BIOS Version Compatibility
 - ⏳ Minimum BIOS Requirements
 - ⏳ BIOS Version Detection
 - ⏳ BIOS Update Requirement Detection
 - ⏳ BIOS Update Risk Assessment
 - ⏳ BIOS Flashback Support
-- ⏳ CPU Generation Compatibility
+- ✅ CPU Generation Compatibility
 - ⏳ CPU Microcode Compatibility
 - ⏳ CPU Power Limit Compatibility
-- ⏳ CPU Cooler Height Compatibility
-- ⏳ GPU Length Compatibility
+- ✅ CPU Cooler Height Compatibility
+- ✅ GPU Length Compatibility
 - ⏳ GPU Width Compatibility
 - ⏳ GPU Slot Thickness Compatibility
 - ⏳ GPU Weight Compatibility
 - ⏳ GPU Support Bracket Requirements
-- ⏳ GPU Power Cable Compatibility
+- ✅ GPU Power Cable Compatibility
 - ⏳ GPU Adapter Requirements
 - ⏳ RAM Height Compatibility
 - ⏳ RAM Rank Compatibility
