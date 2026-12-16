@@ -577,7 +577,7 @@
       ]);
       if (!rows.length) { h.appendChild(ui.note(q ? "No part matches that name." : "This catalog has no priced parts.")); return; }
       table(h, ["Part", "Price (USD)", "Source", "Change vs last week", "Weeks of history"],
-        rows.map(function (r) { return [r.name, ui.usd(r.price), r.src, r.wow == null ? "-" : pct(r.wow), r.weeks || "-"]; }));
+        rows.map(function (r) { return [r.name, ui.usd(r.price), r.src, r.wow == null ? "-" : "\u200E" + pct(r.wow), r.weeks || "-"]; }));
       h.appendChild(ui.note("Two price layers feed this table. The weekly feed is a US retail snapshot for one week, new in-stock products only, so it is a weekly floor price and not a live quote. Everything else comes from the curated layer. The dates and confidence for both layers are on the Data health page."));
       h.appendChild(ui.note("A part the weekly feed did not match keeps its curated price, and a part with no price in either layer is left out of the count rather than estimated."));
     }

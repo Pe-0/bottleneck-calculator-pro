@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 702 live · 🚧 21 in progress · ⏳ 3522 not started**
+**4245 features total: ✅ 703 live · 🚧 21 in progress · ⏳ 3521 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -788,7 +788,7 @@ _Shareable build links are live; print/PDF/CSV/QR export is stage S15._
 - ✅ Compatibility Database
 - ✅ Power Consumption Database
 - ⏳ Hardware Release Database
-- ⏳ Hardware Price Database
+- ✅ Hardware Price Database
 - ⏳ Product Image Database
 - ⏳ Manufacturer Database
 - ⏳ Brand Database
