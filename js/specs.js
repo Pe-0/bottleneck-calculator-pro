@@ -118,8 +118,18 @@
   var PSU_COLS = [["ATX version", function (p) { return p.atx31 ? "ATX 3.1, native 16-pin (12V-2x6) cable" : "ATX 2.x or 3.0 (check the label), 16-pin needs an adapter"; }], ["CPU power (EPS)", eps], ["GPU power cables", pcieN], ["Efficiency", function (p) { return "80 Plus " + p.efficiency; }], ["Modular", function (p) { return p.modular; }]];
 
   // ---------- sheet builder ----------
-  function sheet(box, title, sub, items, cols, curId) {
-    var st = ui.get("sp." + title, { id: curId, q: "" });
+  // A part's price comes from the curated price maps for CPUs and GPUs, and
+  // from the entry itself for the other layers. Nothing is estimated here: a
+  // part with no price is left out of a price filter rather than given one.
+  function priceOf(x) {
+    if (x.priceUSD != null) return x.priceUSD;
+    var pc = BCP.prices || {};
+    if (pc.cpu && pc.cpu[x.id] != null) return pc.cpu[x.id];
+    if (pc.gpu && pc.gpu[x.id] != null) return pc.gpu[x.id];
+    return null;
+  }
+  function sheet(box, title, sub, items, cols, curId, spec) {
+    var st = ui.get("sp." + title, { id: curId, q: "", pmin: "", pmax: "", smin: "" });
     if (!items.some(function (x) { return x.id === st.id; })) st.id = curId && items.some(function (x) { return x.id === curId; }) ? curId : items[0].id;
     var P = ui.panel(title + " spec sheet", sub); box.appendChild(P);
     var sel = ui.select(items.map(function (x) { return [x.id, x.name]; }), st.id, function (v) { st.id = v; ui.set("sp." + title, st); draw(); });
@@ -130,14 +140,49 @@
       out.appendChild(t);
     }
     draw();
-    var A = ui.panel("Browse all", "type to filter, first 40 shown"); box.appendChild(A);
-    var q = el("input"); q.type = "search"; q.className = "sm-q"; q.placeholder = "Filter by name"; q.value = st.q; A.appendChild(q);
+    var A = ui.panel("Browse all", "filter by name, by price or by one spec, first 40 shown"); box.appendChild(A);
+    var f1 = el("div", "hb-form");
+    var q = el("input"); q.type = "search"; q.className = "sm-q"; q.placeholder = "Filter by name"; q.value = st.q;
+    f1.appendChild(ui.field("Name", q));
+    function num(v, lo, hi, onIn) { var i = el("input"); i.type = "number"; i.value = v; i.min = lo; i.max = hi; i.step = 1; i.addEventListener("input", onIn); return i; }
+    f1.appendChild(ui.field("Price from (USD)", num(st.pmin, 0, 10000, function () { st.pmin = this.value; ui.set("sp." + title, st); list(); })));
+    f1.appendChild(ui.field("Price to (USD)", num(st.pmax, 0, 10000, function () { st.pmax = this.value; ui.set("sp." + title, st); list(); })));
+    if (spec) f1.appendChild(ui.field(spec.label, num(st.smin, 0, 100000, function () { st.smin = this.value; ui.set("sp." + title, st); list(); })));
+    A.appendChild(f1);
     var wrap = el("div", "lab-scroll"); A.appendChild(wrap);
+    var count = el("p", "muted cmp-note"); A.appendChild(count);
     function list() {
-      wrap.innerHTML = ""; var t = el("table", "cmp-table lab-table"), h = el("tr"); h.appendChild(el("th", null, "Name")); cols.slice(0, 3).forEach(function (c) { h.appendChild(el("th", null, c[0])); }); t.appendChild(h);
-      var f = (q.value || "").toLowerCase(), rows = items.filter(function (x) { return !f || x.name.toLowerCase().indexOf(f) >= 0; });
-      rows.slice(0, 40).forEach(function (x) { var tr = el("tr"); tr.appendChild(el("th", null, x.name)); cols.slice(0, 3).forEach(function (c) { var td = el("td"); String(c[1](x)).split(" · ").forEach(function (y) { td.appendChild(el("div", null, y)); }); tr.appendChild(td); }); t.appendChild(tr); });
-      wrap.appendChild(t); if (!rows.length) wrap.appendChild(ui.note("No parts match."));
+      wrap.innerHTML = "";
+      var f = (st.q || "").toLowerCase(), pmin = parseFloat(st.pmin), pmax = parseFloat(st.pmax), smin = parseFloat(st.smin);
+      var rows = items.filter(function (x) {
+        if (f && x.name.toLowerCase().indexOf(f) < 0) return false;
+        var pr = priceOf(x);
+        if (!isNaN(pmin) && (pr == null || pr < pmin)) return false;
+        if (!isNaN(pmax) && (pr == null || pr > pmax)) return false;
+        if (spec && !isNaN(smin)) { var v = spec.get(x); if (v == null || v < smin) return false; }
+        return true;
+      });
+      var t = el("table", "cmp-table lab-table"), h = el("tr");
+      h.appendChild(el("th", null, "Name"));
+      if (spec) h.appendChild(el("th", null, spec.label));
+      h.appendChild(el("th", null, "Price (USD)"));
+      cols.slice(0, 2).forEach(function (c) { h.appendChild(el("th", null, c[0])); });
+      t.appendChild(h);
+      rows.slice(0, 40).forEach(function (x) {
+        var tr = el("tr"); tr.appendChild(el("th", null, x.name));
+        if (spec) { var tdS = el("td"), sp = el("span", "ltr", String(spec.get(x) == null ? "-" : spec.get(x))); tdS.appendChild(sp); tr.appendChild(tdS); }
+        var tdP = el("td"), pv = priceOf(x), sp2 = el("span", "ltr", pv == null ? "not priced" : ui.usd(pv)); tdP.appendChild(sp2); tr.appendChild(tdP);
+        cols.slice(0, 2).forEach(function (c) { var td = el("td"); String(c[1](x)).split(" · ").forEach(function (y) { td.appendChild(el("div", null, y)); }); tr.appendChild(td); });
+        t.appendChild(tr);
+      });
+      wrap.appendChild(t);
+      if (!rows.length) wrap.appendChild(ui.note("No parts match those filters."));
+      // Whole sentences, with the numbers in a fixed place, so the Arabic key
+      // can match the sentence instead of leaving English around the numbers.
+      count.textContent = rows.length + " of " + items.length + " parts match.";
+      if (rows.length > 40) count.textContent += " First 40 shown.";
+      var priced = rows.filter(function (x) { return priceOf(x) != null; }).map(function (x) { return priceOf(x); });
+      if (priced.length) count.textContent += " Cheapest " + ui.usd(Math.min.apply(null, priced)) + ", dearest " + ui.usd(Math.max.apply(null, priced)) + ".";
     }
     q.addEventListener("input", function () { st.q = q.value; ui.set("sp." + title, st); list(); }); list();
     box.appendChild(ui.note("These fields are derived from the architecture or platform by rules, not looked up per model. Confidence is medium. Confirm the exact model on the vendor page. Core specs (cores, clocks, TDP, memory size) come from the catalog."));
@@ -473,10 +518,10 @@
     key: "specs", label: "Spec sheets", before: "dash", title: "Spec sheets.",
     intro: "Derived specs for CPUs, GPUs, memory and power supplies: integrated graphics, PCIe, video memory type, upscaling, ray tracing, power connectors and memory profiles.",
     subs: [
-      { id: "cpu", label: "CPUs", render: function (b) { sheet(b, "CPU", "integrated graphics, PCIe and memory support", BCP.cpus.items, CPU_COLS, cur().cpu && cur().cpu.id); } },
-      { id: "gpu", label: "GPUs", render: function (b) { sheet(b, "GPU", "memory type, PCIe, upscaling and ray tracing", BCP.gpus.items, GPU_COLS, cur().gpu && cur().gpu.id); } },
-      { id: "mem", label: "Memory", render: function (b) { sheet(b, "Memory", "speed, profiles and platform fit", BCP.memoryKits.items, MEM_COLS, cur().ram && cur().ram.id); } },
-      { id: "psu", label: "Power supplies", render: function (b) { sheet(b, "Power supply", "ATX version and connectors", BCP.psus.items, PSU_COLS, cur().psu && cur().psu.id); } },
+      { id: "cpu", label: "CPUs", render: function (b) { sheet(b, "CPU", "integrated graphics, PCIe and memory support", BCP.cpus.items, CPU_COLS, cur().cpu && cur().cpu.id, { label: "Cores at least", get: function (x) { return x.cores; } }); } },
+      { id: "gpu", label: "GPUs", render: function (b) { sheet(b, "GPU", "memory type, PCIe, upscaling and ray tracing", BCP.gpus.items, GPU_COLS, cur().gpu && cur().gpu.id, { label: "Video memory at least (GB)", get: function (x) { return x.vramGB; } }); } },
+      { id: "mem", label: "Memory", render: function (b) { sheet(b, "Memory", "speed, profiles and platform fit", BCP.memoryKits.items, MEM_COLS, cur().ram && cur().ram.id, { label: "Capacity at least (GB)", get: function (x) { return x.capacityGB; } }); } },
+      { id: "psu", label: "Power supplies", render: function (b) { sheet(b, "Power supply", "ATX version and connectors", BCP.psus.items, PSU_COLS, cur().psu && cur().psu.id, { label: "Watts at least", get: function (x) { return x.wattageW; } }); } },
       { id: "norm", label: "Normalized", render: normTab },
       { id: "memplan", label: "Memory planning", render: memPlanTab },
       { id: "conn", label: "Connectors", render: connTab },

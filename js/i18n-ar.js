@@ -1833,3 +1833,16 @@ window.I18N && window.I18N.add({
 window.I18N && window.I18N.pat([
   ["^(.+) \\(in store\\)$", "$1 (داخل المتجر)"]
 ]);
+
+// Spec sheets: the browse-all filters (name, price range, one spec).
+window.I18N && window.I18N.add({
+  "filter by name, by price or by one spec, first 40 shown": "فلتر بالاسم أو بالسعر أو بمواصفة واحدة، أول 40 معروضة",
+  "Name": "الاسم", "Price from (USD)": "السعر من (دولار)", "Price to (USD)": "السعر إلى (دولار)",
+  "Price (USD)": "السعر (دولار)", "not priced": "مفيش سعر",
+  "Cores at least": "الأنوية على الأقل", "Video memory at least (GB)": "ذاكرة الفيديو على الأقل (جيجا)",
+  "Capacity at least (GB)": "السعة على الأقل (جيجا)", "Watts at least": "الواط على الأقل",
+  "No parts match those filters.": "مفيش قطع مطابقة للفلاتر دي.",
+  "# of # parts match.": "مطابق: # من # قطعة.",
+  " First 40 shown.": " أول 40 معروضة.",
+  " Cheapest #, dearest #.": " الأرخص #، الأغلى #."
+});
