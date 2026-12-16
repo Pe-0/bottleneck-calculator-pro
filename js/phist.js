@@ -515,7 +515,7 @@
         ["Entries priced", ids.length],
         ["In stock all week", days.filter(function (v) { return v === 7; }).length],
         ["Median days in stock", days.length ? medianOf(days) : "-"],
-        ["Shops in stock, total", shops.length ? Math.round(shops.reduce(function (a, b) { return a + b; }, 0)) : "-"]
+        ["Shops in stock, summed across entries", shops.length ? Math.round(shops.reduce(function (a, b) { return a + b; }, 0)) : "-"]
       ]);
       var rows = ids.map(function (i) {
         var r = recs[i];
@@ -526,7 +526,8 @@
           r.products_tracked == null ? "-" : r.products_tracked];
       }).sort(function (a, b) { return String(a[0]) < String(b[0]) ? -1 : 1; });
       table(host, ["Part", "Days in stock", "Retailers", "Shops", "Products in stock", "Products behind it"], rows);
-      host.appendChild(ui.note("Days in stock is how many days of the week the feed saw the entry available. Retailers, shops and products are counts at the end of the week, for the whole entry: where Products behind it is above one, the counts cover that group rather than one exact model. This is a weekly snapshot, not live stock, and it cannot tell you whether a specific card is on a shelf right now."));
+      host.appendChild(ui.note("The shops figure is a sum over entries, so the same shop can be counted once per entry; it is not a count of distinct shops."
+        + " Days in stock is how many days of the week the feed saw the entry available. Retailers, shops and products are counts at the end of the week, for the whole entry: where Products behind it is above one, the counts cover that group rather than one exact model. This is a weekly snapshot, not live stock, and it cannot tell you whether a specific card is on a shelf right now."));
       host.appendChild(ui.note("Week: " + PL.meta.week + ". Data: " + PL.meta.attribution + " (" + PL.meta.license + ")."));
     }
     draw();

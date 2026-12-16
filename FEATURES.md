@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 682 live · 🚧 25 in progress · ⏳ 3538 not started**
+**4245 features total: ✅ 687 live · 🚧 23 in progress · ⏳ 3535 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -462,7 +462,7 @@ _Parked with the marketplace (depends on live price/stock APIs)._
 - ⏳ Individual Component Purchase
 - ⏳ Missing Component Detection
 - ⏳ Component Availability Checker
-- 🚧 Build Price Calculator
+- ✅ Build Price Calculator
 - ⏳ Cheapest Compatible Build
 - ⏳ Best Value Build
 - ⏳ Price-Optimized Build
@@ -732,7 +732,7 @@ _Price alerts depend on live price APIs (parked with the marketplace)._
 - ✅ Power Warning Alerts
 - ✅ Bottleneck Alerts
 - ✅ Upgrade Alerts
-- 🚧 Deal Notifications
+- ✅ Deal Notifications
 - 🚧 Discount Notifications
 - ✅ Build Recommendation Notifications
 - ✅ Benchmark Update Notifications
@@ -977,9 +977,9 @@ _PWA + data transparency page are stage S20. Live price APIs are parked with the
 - ⏳ Hardware Roadmap
 - ⏳ Price Prediction Engine
 - ⏳ Historical Market Analysis
-- ⏳ Market Trend Analysis
-- ⏳ GPU Availability Tracker
-- ⏳ CPU Availability Tracker
+- ✅ Market Trend Analysis
+- ✅ GPU Availability Tracker
+- ✅ CPU Availability Tracker
 - ⏳ Used Hardware Marketplace
 - 🚧 Second-Hand Price Estimator
 - ✅ Hardware Resale Value Estimator
