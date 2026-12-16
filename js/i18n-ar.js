@@ -1623,3 +1623,9 @@ window.I18N && window.I18N.add({
   "Coolers are not in the price feed, so they do not appear here.": "المبردات مش في تغذية الأسعار، فمش ظاهرة هنا.",
   "The weekly price feed did not load, so availability cannot be read.": "تغذية الأسعار الأسبوعية محمّلتش، فالتوفر مش مقروء."
 });
+
+window.I18N && window.I18N.add({
+  "In the build": "في التجميعة",
+  "Check case clearance, power plugs, PCIe lanes, BIOS needs, fan headers and display connections for the build in the Calculator.": "افحص مساحة العلبة وفيشات الباور ومسارات PCIe واحتياج BIOS ومنافذ المراوح ووصلات الشاشة لتجميعة الحاسبة.",
+  "Will it all fit?": "هل كله هيركب؟"
+});
