@@ -2,7 +2,7 @@
 
 Live app: https://bcalc.mooo.com/
 
-**4245 features total: ✅ 699 live · 🚧 21 in progress · ⏳ 3525 not started**
+**4245 features total: ✅ 701 live · 🚧 21 in progress · ⏳ 3523 not started**
 Legend: ✅ live · 🚧 in progress / partially live · ⏳ not started
 
 Last updated: 2026-11-25 - accounts + cloud saves (Supabase), email confirmation via custom SMTP (Brevo), custom domain bcalc.mooo.com, expanded hardware databases. Updated with every shipped stage.
@@ -412,8 +412,8 @@ _Parked: waiting on eBay developer API approval (manual review). Zero-spend rule
 - ⏳ Advanced Product Filters
 - ⏳ Product Categories
 - ⏳ Brand Filtering
-- ⏳ Price Filtering
-- ⏳ Specification Filtering
+- ✅ Price Filtering
+- ✅ Specification Filtering
 - ⏳ Product Sorting
 - ⏳ Product Details
 - ⏳ Product Gallery
